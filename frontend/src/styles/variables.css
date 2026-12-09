@@ -1,0 +1,29 @@
+/* Guía de estilo BioTour (sección 11). Valores APROXIMADOS: reemplazar por los de Figma. */
+:root {
+  --bt-luz-amanecer: #fafbdd;    /* fondo */
+  --bt-verde-bosque: #4f6b4a;    /* menú, botones */
+  --bt-verde-pastizal: #8fa584;
+  --bt-verde-suave: #e6ead8;
+  --bt-verde-nativo: #2e7d32;    /* éxito */
+  --bt-naranjo-amanecer: #f0862e; /* acción principal */
+  --bt-terracota: #6b3328;       /* títulos, bloqueado */
+
+  /* Calificaciones */
+  --bt-estrella: #e0a92e;
+  --bt-excelente: #3f7f55;
+  --bt-muy-bueno: #6e9650;
+  --bt-bueno: #b39440;
+  --bt-regular: #c9843f;
+  --bt-deficiente: #b0544c;
+
+  --bt-fuente-titulos: "Oswald", "Arial Narrow", sans-serif;
+  --bt-fuente-cuerpo: "Quicksand", system-ui, sans-serif;
+
+  /* Bootstrap */
+  --bs-body-bg: var(--bt-luz-amanecer);
+  --bs-body-font-family: var(--bt-fuente-cuerpo);
+  --bs-primary: var(--bt-verde-bosque);
+  --bs-primary-rgb: 79, 107, 74;
+  --bs-link-color: var(--bt-verde-bosque);
+  --bs-link-color-rgb: 79, 107, 74;
+}
