@@ -63,6 +63,8 @@ source .venv/bin/activate
 pip install -q --upgrade pip
 pip install -q -r requirements-dev.txt
 python manage.py migrate --noinput
+python manage.py crear_indices_mongo
+python manage.py cargar_datos_demo 2>/dev/null || echo "    (datos demo ya cargados)"
 deactivate
 cd ..
 

@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 
-from .models import Usuario
+from .models import PerfilEmprendedor, Usuario
 
 
 @admin.register(Usuario)
@@ -26,3 +26,10 @@ class UsuarioAdmin(UserAdmin):
         (None, {"classes": ("wide",),
                 "fields": ("email", "nombre", "rol", "password1", "password2")}),
     )
+
+
+@admin.register(PerfilEmprendedor)
+class PerfilEmprendedorAdmin(admin.ModelAdmin):
+    list_display = ("razon_social", "usuario", "telefono_contacto",
+                    "compromiso_calidad_aceptado_en")
+    search_fields = ("razon_social", "usuario__email")

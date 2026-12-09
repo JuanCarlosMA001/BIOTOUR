@@ -120,7 +120,7 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 # --- Django REST Framework ---------------------------------------------------
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (
-        "rest_framework_simplejwt.authentication.JWTAuthentication",
+        "apps.usuarios.authentication.JWTConBloqueo",
     ),
     "DEFAULT_PERMISSION_CLASSES": ("rest_framework.permissions.IsAuthenticated",),
     "DEFAULT_FILTER_BACKENDS": (
@@ -131,6 +131,7 @@ REST_FRAMEWORK = {
     "PAGE_SIZE": 12,
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "DEFAULT_THROTTLE_RATES": {"auth": "5/min"},
+    "EXCEPTION_HANDLER": "apps.comun.excepciones.manejador",
 }
 
 SIMPLE_JWT = {
@@ -157,3 +158,6 @@ FERNET_KEY = env("FERNET_KEY", default="")
 
 # --- Versión vigente de los Términos y Condiciones ---------------------------
 TERMINOS_VERSION_VIGENTE = "1.0"
+
+# --- Datos de demostración (comando cargar_datos_demo) -----------------------
+DEMO_PASSWORD = env("DEMO_PASSWORD", default="")

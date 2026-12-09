@@ -9,6 +9,11 @@ urlpatterns = [
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
     path("api/docs/", SpectacularSwaggerView.as_view(url_name="schema"), name="docs"),
     path("api/v1/", include("apps.comun.urls")),
+    path("api/v1/", include("apps.usuarios.urls")),
+    path("api/v1/", include("apps.catalogo.urls")),
+    path("api/v1/", include("apps.reservas.urls")),
+    path("api/v1/", include("apps.emprendedor.urls")),
+    path("api/v1/", include("apps.integraciones.urls")),
 ]
 
 if settings.DEBUG:

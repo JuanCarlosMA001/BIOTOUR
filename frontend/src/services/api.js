@@ -1,9 +1,51 @@
 import axios from "axios";
+import { tokens } from "./tokens";
 
 // Todas las peticiones van a /api/v1 (en desarrollo, el proxy de Vite las envía a Django).
-const api = axios.create({
-  baseURL: "/api/v1",
-  timeout: 10000,
+const api = axios.create({ baseURL: "/api/v1", timeout: 10000 });
+
+api.interceptors.request.use((config) => {
+  const access = tokens.getAccess();
+  if (access) config.headers.Authorization = `Bearer ${access}`;
+  return config;
 });
+
+let renovando = null;
+let alExpirarSesion = () => {};
+export function registrarSesionExpirada(fn) {
+  alExpirarSesion = fn;
+}
+
+export async function renovarAccess() {
+  const refresh = tokens.getRefresh();
+  if (!refresh) throw new Error("sin refresh");
+  const { data } = await axios.post("/api/v1/auth/refresh/", { refresh });
+  tokens.setAccess(data.access);
+  if (data.refresh) tokens.setRefresh(data.refresh);
+  return data.access;
+}
+
+// Si el access expiró (15 min), se renueva una vez con el refresh y se repite la petición.
+api.interceptors.response.use(
+  (r) => r,
+  async (error) => {
+    const original = error.config;
+    const esAuth = original?.url?.startsWith("/auth/login") || original?.url?.startsWith("/auth/refresh");
+    if (error.response?.status === 401 && !original._reintento && !esAuth && tokens.getRefresh()) {
+      original._reintento = true;
+      try {
+        renovando = renovando || renovarAccess();
+        await renovando;
+        renovando = null;
+        return api(original);
+      } catch {
+        renovando = null;
+        tokens.limpiar();
+        alExpirarSesion();
+      }
+    }
+    return Promise.reject(error);
+  },
+);
 
 export default api;

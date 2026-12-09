@@ -12,3 +12,13 @@ def limpiar_mongo_de_pruebas():
         get_cliente().drop_database(settings.MONGO_DB_NAME)
     except Exception:  # noqa: BLE001 – si Mongo no está, no hay nada que limpiar
         pass
+
+
+@pytest.fixture(autouse=True)
+def limpiar_cache():
+    """El throttling (5/min) guarda contadores en caché: se limpian entre pruebas."""
+    from django.core.cache import cache
+
+    cache.clear()
+    yield
+    cache.clear()

@@ -60,6 +60,35 @@ GitHub Actions prueba siempre contra MySQL 8.4 y MongoDB 8.
 - `docs/` – informes, términos legales, información del cliente, pruebas y despliegue.
 - `docker/` – scripts de inicialización de MySQL (solo para Docker Compose).
 
+## Base de datos
+
+```bash
+cd backend && source .venv/bin/activate
+python manage.py migrate               # 30 tablas MySQL/MariaDB
+python manage.py crear_indices_mongo   # colecciones MongoDB con validación e índices
+python manage.py cargar_datos_demo     # datos demo (--borrar para recargar)
+```
+
+Cuentas demo (contraseña = `DEMO_PASSWORD` del `.env`): `admin@demo.biotour.cl`,
+`cabanas@demo.biotour.cl`, `canopy@demo.biotour.cl`, `camping@demo.biotour.cl`,
+`alex@demo.biotour.cl`, `camila@demo.biotour.cl`.
+
+Modelo, diagrama E-R y contrato con el equipo del menú principal / administrador:
+[`docs/base_de_datos/README.md`](docs/base_de_datos/README.md).
+
 ## Estado
 
-Fase 0 (entorno) completa. Siguiente: Fase 1 – modelo de datos y datos demo.
+- Fase 0 (entorno) completa.
+- Fase 1 (modelo de datos, MongoDB, datos demo, reglas de negocio probadas) completa.
+- Login, registro, roles, T&C y primer ingreso del prestador: completos.
+- Interfaz del Viajero completa: portada, Explorar con filtros, ficha con total en vivo,
+  solicitar reserva, Mis reservas, detalle (datos revelados al aceptar), cancelación con
+  porcentaje de devolución y evaluación de la experiencia.
+- Espacio Emprendedor completo: resumen, bandeja de solicitudes (aceptar con rechazo
+  automático de cruzadas, rechazar, cancelar, pago y reembolso), calendario por modalidad,
+  mi emprendimiento (condiciones, política, propuestas de cambio, fotos, datos bancarios),
+  modalidades y adicionales, evaluaciones recibidas, enlace ICS para Google Calendar y mi plan.
+- Campana de notificaciones para todos los roles (MongoDB).
+- Pendiente: wireframes en Figma (paso 2), plan de pruebas formal (15) e integración con el
+  equipo del administrador (16), según
+  [`docs/PLAN_INTERFACES_VIAJERO_EMPRENDEDOR.md`](docs/PLAN_INTERFACES_VIAJERO_EMPRENDEDOR.md).
