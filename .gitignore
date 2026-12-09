@@ -1,0 +1,30 @@
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Secretos (usar .env.example como plantilla)
+.env
+.env.*
+!.env.example
+
+# Python / Django
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+backend/staticfiles/
+backend/media/**
+!backend/media/**/
+!backend/media/**/.gitkeep
+
+# Node / React
+node_modules/
+frontend/dist/
+coverage/
+
+# Editores
+.vscode/
+.idea/
