@@ -21,9 +21,8 @@ from apps.comun.permisos import EsEmprendedor
 from apps.integraciones.models import CalendarioIcs, nuevo_token
 from apps.reservas import prestador
 from apps.reservas.models import Reserva
-from apps.suscripciones.models import Suscripcion
 
-from . import calendario, cambios
+from . import calendario, cambios, planes
 from .serializers import (AdicionalSerializer, EdicionDirectaSerializer,
                           EmprendimientoPrestadorSerializer, ModalidadSerializer)
 
@@ -99,8 +98,7 @@ class ResumenView(_Base):
         hoy = timezone.localdate()
         pendientes = reservas.filter(estado="PENDIENTE")
         limite = timezone.now() - timedelta(hours=HORAS_ALERTA)
-        suscripcion = Suscripcion.objects.filter(emprendedor=request.user).select_related(
-            "plan").first()
+        suscripcion = planes.suscripcion_de(request.user)
         try:
             cambios_pendientes = cambios.pendientes(request.user)
         except Exception:  # noqa: BLE001 – MongoDB no disponible
@@ -480,36 +478,77 @@ class SolicitarRevisionView(_EvaluacionPropia):
 
 
 # --- Plan ----------------------------------------------------------------------------
+def _suscripcion_json(s):
+    if not s:
+        return None
+    return {
+        "plan": planes.plan_json(s.plan, s.plan_id),
+        "precio_acordado": s.precio_acordado, "estado": s.estado,
+        "estado_nombre": s.get_estado_display(), "fecha_activacion": s.fecha_activacion,
+        "proximo_vencimiento": s.proximo_vencimiento,
+        "renovacion_automatica": s.renovacion_automatica,
+        "pagos": [{"periodo_desde": p.periodo_desde, "periodo_hasta": p.periodo_hasta,
+                   "monto": p.monto, "fecha_pago": p.fecha_pago, "medio": p.medio}
+                  for p in s.pagos.all()],
+    }
+
+
 @extend_schema(tags=["emprendedor"])
 class SuscripcionView(_Base):
     def get(self, request):
-        s = (Suscripcion.objects.filter(emprendedor=request.user).select_related("plan")
-             .prefetch_related("pagos").first())
-        if not s:
-            return Response(None)
-        return Response({
-            "plan": {"nombre": s.plan.nombre, "beneficios": s.plan.beneficios,
-                     "precio_mensual": s.plan.precio_mensual},
-            "precio_acordado": s.precio_acordado, "estado": s.estado,
-            "estado_nombre": s.get_estado_display(), "fecha_activacion": s.fecha_activacion,
-            "proximo_vencimiento": s.proximo_vencimiento,
-            "renovacion_automatica": s.renovacion_automatica,
-            "pagos": [{"periodo_desde": p.periodo_desde, "periodo_hasta": p.periodo_hasta,
-                       "monto": p.monto, "fecha_pago": p.fecha_pago, "medio": p.medio}
-                      for p in s.pagos.all()],
-        })
+        return Response(_suscripcion_json(planes.suscripcion_de(request.user)))
+
+
+@extend_schema(tags=["emprendedor"])
+class PlanesView(_Base):
+    """Planes disponibles, el actual y la solicitud de cambio pendiente."""
+
+    def get(self, request):
+        return Response(planes.listar(request.user))
+
+
+@extend_schema(tags=["emprendedor"])
+class CambiarPlanView(_Base):
+    def post(self, request):
+        try:
+            pendiente = planes.solicitar_cambio(request.user, request.data.get("plan_id"),
+                                                request.data.get("comentario", ""))
+        except cambios.ErrorCambio as exc:
+            raise ValidationError(exc.errores)
+        return Response({"solicitud_pendiente": pendiente,
+                         "mensaje": "Solicitud enviada. BioTour te contactará para confirmar el "
+                                    "cambio y el pago."}, status=201)
+
+    def delete(self, request):
+        if not planes.cancelar_solicitud(request.user):
+            raise Http404
+        return Response(status=204)
+
+
+def _cambiar_renovacion(request, renovar):
+    s = planes.suscripcion_de(request.user)
+    if not s:
+        raise Http404
+    s.renovacion_automatica = renovar
+    s.cancelacion_solicitada_en = None if renovar else timezone.now()
+    s.save(update_fields=["renovacion_automatica", "cancelacion_solicitada_en"])
+    registrar(request.user, "suscripcion.renovar" if renovar else "suscripcion.no_renovar",
+              "suscripcion", s.id)
+    notificar("suscripcion_suspendida" if not renovar else "cambio_propuesto",
+              "Prestador no renovará su plan" if not renovar else "Prestador retoma su renovación",
+              f"{request.user.nombre} {'pidió no renovar' if not renovar else 'volverá a renovar'} "
+              f"su plan {s.plan.nombre}.", destinatario_rol="ADMIN",
+              enlace="/administracion/suscripciones")
+    return Response(_suscripcion_json(s))
 
 
 @extend_schema(tags=["emprendedor"])
 class NoRenovarView(_Base):
     def post(self, request):
-        s = Suscripcion.objects.filter(emprendedor=request.user).first()
-        if not s:
-            raise Http404
-        s.renovacion_automatica, s.cancelacion_solicitada_en = False, timezone.now()
-        s.save(update_fields=["renovacion_automatica", "cancelacion_solicitada_en"])
-        registrar(request.user, "suscripcion.no_renovar", "suscripcion", s.id)
-        notificar("suscripcion_suspendida", "Prestador no renovará su plan",
-                  f"{request.user.nombre} pidió no renovar su suscripción.",
-                  destinatario_rol="ADMIN", enlace="/administracion/suscripciones")
-        return SuscripcionView.get(self, request)
+        return _cambiar_renovacion(request, False)
+
+
+@extend_schema(tags=["emprendedor"])
+class RenovarView(_Base):
+    def post(self, request):
+        return _cambiar_renovacion(request, True)

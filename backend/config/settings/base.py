@@ -161,3 +161,5 @@ TERMINOS_VERSION_VIGENTE = "1.0"
 
 # --- Datos de demostración (comando cargar_datos_demo) -----------------------
 DEMO_PASSWORD = env("DEMO_PASSWORD", default="")
+# Número de WhatsApp de BioTour para "Conversemos" (Plan 3), formato 569XXXXXXXX. Opcional.
+BIOTOUR_WHATSAPP = env("BIOTOUR_WHATSAPP", default="")

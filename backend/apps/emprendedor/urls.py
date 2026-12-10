@@ -30,4 +30,7 @@ urlpatterns = [
     path(f"{e}evaluaciones/<int:pk>/solicitar-revision/", v.SolicitarRevisionView.as_view()),
     path(f"{e}suscripcion/", v.SuscripcionView.as_view()),
     path(f"{e}suscripcion/no-renovar/", v.NoRenovarView.as_view()),
+    path(f"{e}suscripcion/renovar/", v.RenovarView.as_view()),
+    path(f"{e}suscripcion/cambiar-plan/", v.CambiarPlanView.as_view()),
+    path(f"{e}planes/", v.PlanesView.as_view()),
 ]

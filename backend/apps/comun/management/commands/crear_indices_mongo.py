@@ -25,11 +25,11 @@ COLECCIONES = {
             "required": ["emprendimiento_id", "emprendedor_id", "tipo", "datos_nuevos",
                          "estado", "creado_en"],
             "properties": {
-                "emprendimiento_id": ENTERO_O_NULO,  # nulo si tipo = emprendimiento_nuevo
+                "emprendimiento_id": ENTERO_O_NULO,  # nulo: emprendimiento_nuevo, cambio_plan
                 "modalidad_id": ENTERO_O_NULO,
                 "emprendedor_id": {"bsonType": ["int", "long"]},
                 "tipo": {"enum": ["fotografia", "eliminar_fotografia", "informacion_publica",
-                                  "datos_bancarios", "emprendimiento_nuevo"]},
+                                  "datos_bancarios", "emprendimiento_nuevo", "cambio_plan"]},
                 "datos_actuales": {"bsonType": ["object", "null"]},
                 "datos_nuevos": {"bsonType": "object"},
                 "comentario_emprendedor": TEXTO_O_NULO,

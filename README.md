@@ -81,13 +81,18 @@ Modelo, diagrama E-R y contrato con el equipo del menú principal / administrado
 - Fase 0 (entorno) completa.
 - Fase 1 (modelo de datos, MongoDB, datos demo, reglas de negocio probadas) completa.
 - Login, registro, roles, T&C y primer ingreso del prestador: completos.
-- Interfaz del Viajero completa: portada, Explorar con filtros, ficha con total en vivo,
+- Sin sesión solo se muestran «Iniciar sesión» y «Crear cuenta» (la portada y el menú
+  principal los desarrolla el otro equipo).
+- Interfaz del Viajero completa: Explorar con filtros, ficha con total en vivo,
   solicitar reserva, Mis reservas, detalle (datos revelados al aceptar), cancelación con
   porcentaje de devolución y evaluación de la experiencia.
 - Espacio Emprendedor completo: resumen, bandeja de solicitudes (aceptar con rechazo
   automático de cruzadas, rechazar, cancelar, pago y reembolso), calendario por modalidad,
   mi emprendimiento (condiciones, política, propuestas de cambio, fotos, datos bancarios),
   modalidades y adicionales, evaluaciones recibidas, enlace ICS para Google Calendar y mi plan.
+- Mi plan con pestañas (plan actual, cambiar plan, pagos) y los 3 planes: Presencia Digital
+  ($24.990), Impulso BioTour ($119.990) y BioTour a tu Medida (a convenir). El cambio de plan
+  es una solicitud que aprueba BioTour (`solicitudes_cambio`, tipo `cambio_plan`).
 - Campana de notificaciones para todos los roles (MongoDB).
 - Pendiente: wireframes en Figma (paso 2), plan de pruebas formal (15) e integración con el
   equipo del administrador (16), según

@@ -16,13 +16,23 @@ export function registrarSesionExpirada(fn) {
   alExpirarSesion = fn;
 }
 
-export async function renovarAccess() {
+async function pedirAccess() {
   const refresh = tokens.getRefresh();
   if (!refresh) throw new Error("sin refresh");
   const { data } = await axios.post("/api/v1/auth/refresh/", { refresh });
   tokens.setAccess(data.access);
   if (data.refresh) tokens.setRefresh(data.refresh);
   return data.access;
+}
+
+/**
+ * Renueva el access UNA sola vez aunque lo pidan varias partes a la vez: el refresh rota
+ * (cada uno sirve una vez), así que dos renovaciones paralelas harían fallar la segunda y
+ * cerrarían la sesión recién recuperada.
+ */
+export function renovarAccess() {
+  if (!renovando) renovando = pedirAccess().finally(() => { renovando = null; });
+  return renovando;
 }
 
 // Si el access expiró (15 min), se renueva una vez con el refresh y se repite la petición.
@@ -34,12 +44,9 @@ api.interceptors.response.use(
     if (error.response?.status === 401 && !original._reintento && !esAuth && tokens.getRefresh()) {
       original._reintento = true;
       try {
-        renovando = renovando || renovarAccess();
-        await renovando;
-        renovando = null;
+        await renovarAccess();
         return api(original);
       } catch {
-        renovando = null;
         tokens.limpiar();
         alExpirarSesion();
       }

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router";
 import Alerta from "../../components/comunes/Alerta";
-import { rutaInicial } from "../../utils/rutas";
+import { destinoTrasIngresar, rutaSegura } from "../../utils/rutas";
 import useAuth from "../../hooks/useAuth";
 import { erroresPorCampo, mensajeError } from "../../utils/formato";
 
@@ -30,7 +30,7 @@ function Casilla({ id, error, children, ...props }) {
 export default function Registro() {
   const { usuario, registrarse } = useAuth();
   const navigate = useNavigate();
-  const desde = useLocation().state?.desde;
+  const desde = rutaSegura(useLocation().state?.desde);
   const [form, setForm] = useState({
     nombre: "", email: "", telefono: "", password: "", password2: "",
     declara_mayor_edad: false, acepta_terminos: false, acepta_privacidad: false,
@@ -39,7 +39,10 @@ export default function Registro() {
   const [error, setError] = useState(null);
   const [enviando, setEnviando] = useState(false);
 
-  if (usuario) return <Navigate to={rutaInicial(usuario, desde)} replace />;
+  if (usuario) {
+    const d = destinoTrasIngresar(usuario, desde);
+    return <Navigate to={d.to} state={d.state} replace />;
+  }
 
   const cambiar = (e) => {
     const { name, value, type, checked } = e.target;
@@ -55,7 +58,8 @@ export default function Registro() {
     setEnviando(true);
     try {
       const u = await registrarse({ ...form, terminos_version: VERSION_TERMINOS });
-      navigate(rutaInicial(u, desde), { replace: true });
+      const d = destinoTrasIngresar(u, desde);
+      navigate(d.to, { replace: true, state: d.state });
     } catch (err) {
       setErrores(erroresPorCampo(err));
       setError(mensajeError(err));
@@ -95,7 +99,7 @@ export default function Registro() {
           {enviando ? "Creando cuenta…" : "Crear cuenta"}
         </button>
       </form>
-      <p className="mt-3 text-center">¿Ya tienes cuenta? <Link to="/login" state={{ desde }}>Ingresa</Link></p>
+      <p className="mt-3 text-center">¿Ya tienes cuenta? <Link to="/login" state={{ desde }}>Inicia sesión</Link></p>
     </main>
   );
 }

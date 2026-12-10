@@ -61,7 +61,7 @@ export default function Evaluaciones() {
           <div className="card-body">
             <div className="d-flex justify-content-between flex-wrap gap-2">
               <h2 id={`ev-${e.id}`} className="h6 mb-1">{e.viajero} · {e.modalidad} · <span className="text-body-secondary">{e.reserva}</span></h2>
-              <span className="small">{formatoFecha(e.creada_en.slice(0, 10))}</span>
+              <span className="small">{formatoFecha(e.creada_en)}</span>
             </div>
             <Estrellas valor={e.calificacion_general} />
             {e.comentario && <p className="mt-2 mb-2">“{e.comentario}”</p>}

@@ -189,3 +189,21 @@ legend.form-label, fieldset > legend { font-size: 1rem; font-weight: 600; }
 .bt-notif { display: block; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid #eee; padding: 0.6rem 0.9rem; }
 .bt-notif:hover { background: var(--bt-verde-suave); }
 .bt-notif.nueva { border-left: 4px solid var(--bt-naranjo-amanecer); }
+
+/* Planes (Plan 1 turquesa, Plan 2 verde, Plan 3 azul) */
+.bt-plan { --plan: #0b6e78; --plan-suave: #e3f3f4; display: flex; flex-direction: column; height: 100%;
+  border-radius: 1.25rem; overflow: hidden; background: #fff; box-shadow: 0 0.4rem 1.2rem rgba(0, 0, 0, 0.08); border: 2px solid transparent; }
+.bt-plan.plan-impulso { --plan: #4f7a1c; --plan-suave: #eef5e1; }
+.bt-plan.plan-medida { --plan: #1d4f91; --plan-suave: #e4ecf7; }
+.bt-plan.es-actual { border-color: var(--bt-naranjo-amanecer); }
+.bt-plan-cabecera { background: var(--plan); color: #fff; text-align: center; padding: 1.25rem 1rem 1.5rem; }
+.bt-plan-numero { display: inline-block; background: #fff; color: var(--plan); font-weight: 800; border-radius: 999px; padding: 0.15rem 1rem; text-transform: uppercase; font-size: 0.85rem; }
+.bt-plan-nombre { color: #fff; font-size: 1.6rem; margin: 0.5rem 0; }
+.bt-plan-beneficios { list-style: none; padding: 1rem 1.25rem 0; margin: 0; flex: 1; }
+.bt-plan-beneficios li { padding: 0.6rem 0 0.6rem 0.8rem; border-bottom: 1px solid #eee; border-left: 4px solid var(--plan-suave); margin-bottom: 0.3rem; }
+.bt-plan-pie { padding: 1rem 1.25rem 1.25rem; text-align: center; }
+.bt-plan-precio { background: var(--plan); color: #fff; border-radius: 999px; font-size: 1.8rem; font-weight: 800; padding: 0.4rem 1rem; margin-bottom: 0.75rem; line-height: 1.1; }
+.bt-plan-precio .small { font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase; font-weight: 600; }
+.bt-plan-boton { display: inline-block; width: 100%; border: 2px solid var(--plan); color: var(--plan); background: #fff; border-radius: 0.5rem; padding: 0.5rem; font-weight: 700; }
+button.bt-plan-boton:hover { background: var(--plan); color: #fff; }
+.bt-plan-boton.actual { border-style: dashed; }

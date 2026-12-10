@@ -170,8 +170,11 @@ class MisReservasView(ListAPIView):
     def get_queryset(self):
         qs = _mis_reservas(self.request)
         estado = self.request.query_params.get("estado")
+        hoy = timezone.localdate()
         if estado == "FINALIZADA":
-            qs = qs.filter(estado="ACEPTADA", fecha_fin__lt=timezone.localdate())
+            qs = qs.filter(estado="ACEPTADA", fecha_fin__lt=hoy)
+        elif estado == "ACEPTADA":  # vigentes: las ya terminadas aparecen como finalizadas
+            return qs.filter(estado="ACEPTADA", fecha_fin__gte=hoy).order_by("fecha_inicio")
         elif estado:
             qs = qs.filter(estado=estado)
         return qs.order_by("-creada_en")

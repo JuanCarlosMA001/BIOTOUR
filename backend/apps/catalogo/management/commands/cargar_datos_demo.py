@@ -25,13 +25,28 @@ from apps.usuarios.models import PerfilEmprendedor, Usuario
 ACTIVIDADES = ["Trekking", "Pesca", "Kayak", "Avistamiento de aves", "Termas",
                "Cabalgata", "Canopy", "Fogata", "Gastronomía local", "Río y playa"]
 
+# (nombre, precio mensual o None = "a convenir", descripción, beneficios "Título: detalle")
 PLANES = [
-    ("Presencia Digital", 24990, "Perfil completo, gestión de reservas y calendario, "
-     "visibilidad en la plataforma, 0 % de comisión."),
-    ("Impulso BioTour", 119990, "Todo el Plan 1 + 1 video mensual difundido en las redes de "
-     "BioTour + mayor alcance."),
-    ("BioTour a tu Medida", None, "Estrategia personalizada, más producción audiovisual, "
-     "campañas y acompañamiento."),
+    ("Presencia Digital", 24990,
+     "Tu emprendimiento visible, reservable y siempre disponible en BioTour.",
+     "Perfil completo: galería de fotos, descripción, servicios, ubicación y más.\n"
+     "Gestiona tus reservas: recibe, confirma y administra tus reservas desde tu calendario.\n"
+     "Mayor visibilidad: sé parte de la red turística de BioTour y llega a más viajeros.\n"
+     "Sin costo de comisión: recibe el 100 % del valor de tus reservas."),
+    ("Impulso BioTour", 119990,
+     "Presencia en la plataforma + difusión mensual para atraer más reservas y visitantes.",
+     "Todo lo del Plan 1: tu perfil, gestión de reservas, calendario y 0 % de comisión.\n"
+     "1 video mensual: producción y difusión de tu emprendimiento en las redes de BioTour "
+     "(Instagram, Facebook, YouTube y TikTok).\n"
+     "Mayor alcance y reservas: aumenta tu visibilidad, genera confianza y atrae más clientes."),
+    ("BioTour a tu Medida", None,
+     "Una solución integral, flexible y personalizada para potenciar al máximo tu "
+     "emprendimiento.",
+     "Estrategia personalizada: diseñamos junto a ti un plan según tus objetivos y temporada.\n"
+     "Mayor producción audiovisual: más videos, reels o coberturas especiales (según tus "
+     "necesidades).\n"
+     "Campañas de alto impacto: difusión destacada en la plataforma y en nuestras redes.\n"
+     "Acompañamiento continuo: asesoría estratégica y seguimiento para mejorar tus resultados."),
 ]
 
 COLORES = {"CABANAS": (79, 107, 74), "CANOPY": (240, 134, 46), "CAMPING": (143, 165, 132)}
@@ -133,10 +148,11 @@ class Command(BaseCommand):
 
     def _planes(self):
         planes = []
-        for orden, (nombre, precio, beneficios) in enumerate(PLANES, start=1):
-            plan, _ = Plan.objects.get_or_create(
-                nombre=nombre, defaults={"precio_mensual": precio, "beneficios": beneficios,
-                                         "orden": orden})
+        for orden, (nombre, precio, descripcion, beneficios) in enumerate(PLANES, start=1):
+            plan, _ = Plan.objects.update_or_create(
+                nombre=nombre, defaults={"precio_mensual": precio, "descripcion": descripcion,
+                                         "beneficios": beneficios, "orden": orden,
+                                         "activo": True})
             planes.append(plan)
         return planes
 

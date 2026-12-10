@@ -9,7 +9,6 @@ export default function Footer() {
           <Link to="/terminos/viajeros">Términos para viajeros</Link>
           <Link to="/terminos/prestadores">Términos para prestadores</Link>
           <Link to="/privacidad">Privacidad</Link>
-          <Link to="/estado">Estado del sistema</Link>
         </nav>
       </div>
     </footer>

@@ -1,20 +1,25 @@
 import { useState } from "react";
-import { Link, Navigate, useLocation, useNavigate } from "react-router";
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react-router";
 import Alerta from "../../components/comunes/Alerta";
-import { rutaInicial } from "../../utils/rutas";
+import { destinoTrasIngresar, rutaSegura } from "../../utils/rutas";
 import useAuth from "../../hooks/useAuth";
 import { mensajeError } from "../../utils/formato";
 
 export default function Login() {
   const { usuario, iniciarSesion } = useAuth();
   const navigate = useNavigate();
-  const desde = useLocation().state?.desde;
+  const [params] = useSearchParams();
+  // Desde el menú principal (otro equipo): /login?siguiente=/emprendimientos/7
+  const desde = rutaSegura(useLocation().state?.desde) || rutaSegura(params.get("siguiente"));
   const [form, setForm] = useState({ email: "", password: "" });
   const [error, setError] = useState(null);
   const [motivo, setMotivo] = useState(null);
   const [enviando, setEnviando] = useState(false);
 
-  if (usuario) return <Navigate to={rutaInicial(usuario, desde)} replace />;
+  if (usuario) {
+    const d = destinoTrasIngresar(usuario, desde);
+    return <Navigate to={d.to} state={d.state} replace />;
+  }
 
   async function enviar(e) {
     e.preventDefault();
@@ -23,7 +28,8 @@ export default function Login() {
     setEnviando(true);
     try {
       const u = await iniciarSesion(form.email.trim(), form.password);
-      navigate(rutaInicial(u, desde), { replace: true });
+      const d = destinoTrasIngresar(u, desde);
+      navigate(d.to, { replace: true, state: d.state });
     } catch (err) {
       setError(mensajeError(err));
       if (err.response?.data?.codigo === "cuenta_bloqueada") setMotivo(err.response.data.detalle?.motivo?.[0]);
@@ -34,8 +40,12 @@ export default function Login() {
 
   return (
     <main className="container py-5" style={{ maxWidth: 460 }}>
-      <h1 className="mb-1">Ingresar</h1>
-      <p className="text-body-secondary">Viajeros, emprendedores y equipo BioTour.</p>
+      <h1 className="mb-1">Iniciar sesión</h1>
+      {desde ? (
+        <div className="alert bt-aviso" role="status">Para reservar, inicia sesión o crea tu cuenta de viajero. Es gratis.</div>
+      ) : (
+        <p className="text-body-secondary">Viajeros, emprendedores y equipo BioTour.</p>
+      )}
       <Alerta>
         {error}
         {motivo && <><br />Motivo: {motivo}. Puedes solicitar revisión a BioTour.</>}
@@ -52,7 +62,7 @@ export default function Login() {
             value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
         </div>
         <button type="submit" className="btn btn-primary w-100" disabled={enviando || !form.email || !form.password}>
-          {enviando ? "Ingresando…" : "Ingresar"}
+          {enviando ? "Ingresando…" : "Iniciar sesión"}
         </button>
       </form>
       <p className="mt-3 text-center">

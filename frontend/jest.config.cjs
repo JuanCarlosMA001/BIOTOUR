@@ -1,3 +1,6 @@
+// Las fechas se prueban con la zona horaria de Chile, igual que en producción.
+process.env.TZ = "America/Santiago";
+
 module.exports = {
   testEnvironment: "jsdom",
   setupFilesAfterEnv: ["<rootDir>/jest.setup.js"],

@@ -15,7 +15,7 @@ export default function Header() {
   async function salir() {
     cerrarMenu();
     await cerrarSesion();
-    navigate("/");
+    navigate("/login");
   }
 
   return (
@@ -30,9 +30,12 @@ export default function Header() {
         </button>
         <div id="menu-principal" className={`collapse navbar-collapse ${abierto ? "show" : ""}`}>
           <ul className="navbar-nav me-auto">
-            <li className="nav-item"><NavLink to="/explorar" className={claseLink} onClick={cerrarMenu}>Explorar destinos</NavLink></li>
             {usuario?.rol === "VIAJERO" && (
-              <li className="nav-item"><NavLink to="/mis-reservas" className={claseLink} onClick={cerrarMenu}>Mis reservas</NavLink></li>
+              <>
+                <li className="nav-item"><NavLink to="/perfil" className={claseLink} onClick={cerrarMenu}>Mi perfil</NavLink></li>
+                <li className="nav-item"><NavLink to="/mis-reservas" className={claseLink} onClick={cerrarMenu}>Gestionar reservas</NavLink></li>
+                <li className="nav-item"><NavLink to="/mis-resenas" className={claseLink} onClick={cerrarMenu}>Mis reseñas</NavLink></li>
+              </>
             )}
             {usuario?.rol === "EMPRENDEDOR" && (
               <li className="nav-item"><NavLink to="/emprendedor" className={claseLink} onClick={cerrarMenu}>Espacio Emprendedor</NavLink></li>
@@ -43,7 +46,7 @@ export default function Header() {
               <>
                 <li className="nav-item"><Campana /></li>
                 <li className="nav-item">
-                  <NavLink to="/cuenta" className={claseLink} onClick={cerrarMenu}>
+                  <NavLink to={usuario.rol === "VIAJERO" ? "/perfil" : "/cuenta"} end className={claseLink} onClick={cerrarMenu}>
                     <span aria-hidden="true">👤</span> {usuario.nombre.split(" ")[0]}
                   </NavLink>
                 </li>
@@ -53,7 +56,7 @@ export default function Header() {
               </>
             ) : (
               <>
-                <li className="nav-item"><NavLink to="/login" className={claseLink} onClick={cerrarMenu}>Ingresar</NavLink></li>
+                <li className="nav-item"><NavLink to="/login" className={claseLink} onClick={cerrarMenu}>Iniciar sesión</NavLink></li>
                 <li className="nav-item"><Link to="/registro" className="btn btn-sm btn-accion" onClick={cerrarMenu}>Crear cuenta</Link></li>
               </>
             )}

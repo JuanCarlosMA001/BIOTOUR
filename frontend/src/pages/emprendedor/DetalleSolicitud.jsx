@@ -25,7 +25,7 @@ export default function DetalleSolicitud() {
       <div aria-live="polite"><Alerta tipo="success" className="mt-2">{mensaje}</Alerta></div>
       <div className="d-flex justify-content-between flex-wrap gap-2 mt-2">
         <div>
-          <p className="small text-body-secondary mb-0">Reserva {s.codigo} · recibida el {formatoFecha(s.creada_en.slice(0, 10))}</p>
+          <p className="small text-body-secondary mb-0">Reserva {s.codigo} · recibida el {formatoFecha(s.creada_en)}</p>
           <h1 className="mb-1">{s.viajero.nombre}</h1>
           <p>{s.modalidad.nombre} · {formatoRango(s.fecha_inicio, s.fecha_fin)} · {s.cantidad_personas} personas</p>
         </div>

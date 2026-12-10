@@ -1,22 +1,20 @@
-import { useEffect, useState } from "react";
-import { Link } from "react-router";
+import { useState } from "react";
+import { Navigate } from "react-router";
 import Alerta from "../../components/comunes/Alerta";
 import useAuth from "../../hooks/useAuth";
 import { actualizarMe } from "../../services/authService";
-import { misEvaluaciones } from "../../services/reservasService";
-import { formatoFecha, mensajeError } from "../../utils/formato";
-import Estrellas from "../../components/viajero/Estrellas";
+import { mensajeError } from "../../utils/formato";
 
 export default function MiCuenta() {
   const { usuario, setUsuario } = useAuth();
+  if (usuario.rol === "VIAJERO") return <Navigate to="/perfil" replace />;
+  return <FormularioCuenta usuario={usuario} setUsuario={setUsuario} />;
+}
+
+function FormularioCuenta({ usuario, setUsuario }) {
   const [form, setForm] = useState({ nombre: usuario.nombre, telefono: usuario.telefono || "" });
   const [mensaje, setMensaje] = useState(null);
   const [error, setError] = useState(null);
-  const [evaluaciones, setEvaluaciones] = useState([]);
-
-  useEffect(() => {
-    if (usuario.rol === "VIAJERO") misEvaluaciones().then(setEvaluaciones).catch(() => {});
-  }, [usuario.rol]);
 
   async function guardar(e) {
     e.preventDefault();
@@ -47,24 +45,6 @@ export default function MiCuenta() {
         </div>
         <button type="submit" className="btn btn-primary align-self-start">Guardar</button>
       </form>
-      {usuario.rol === "VIAJERO" && (
-        <section>
-          <h2 className="h4">Mis evaluaciones</h2>
-          {!evaluaciones.length && <p className="text-body-secondary">Aún no has evaluado experiencias. <Link to="/mis-reservas">Ver mis reservas</Link></p>}
-          <ul className="list-unstyled">
-            {evaluaciones.map((e) => (
-              <li key={e.id} className="card card-body mb-2">
-                <div className="d-flex justify-content-between flex-wrap">
-                  <strong>{e.emprendimiento}</strong>
-                  <span className="small">{e.reserva} · {formatoFecha(e.creada_en)}</span>
-                </div>
-                <Estrellas valor={e.calificacion_general} />
-                <span className="small">Estado: <strong>{e.estado_texto}</strong>{e.motivo_moderacion ? ` – ${e.motivo_moderacion}` : ""}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
     </main>
   );
 }

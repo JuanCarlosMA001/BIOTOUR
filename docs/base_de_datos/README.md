@@ -80,7 +80,7 @@ redundancias son **deliberadas y documentadas**:
 
 | Colección | Campos clave | Quién escribe / quién lee |
 |---|---|---|
-| `solicitudes_cambio` | `emprendimiento_id`, `emprendedor_id`, `tipo` (fotografia, eliminar_fotografia, informacion_publica, datos_bancarios, emprendimiento_nuevo), `datos_actuales`, `datos_nuevos`, `estado` (pendiente/aprobada/rechazada), `comentario_admin`, `revisado_por` | Emprendedor crea → **Admin aprueba/rechaza** |
+| `solicitudes_cambio` | `emprendimiento_id`, `emprendedor_id`, `tipo` (fotografia, eliminar_fotografia, informacion_publica, datos_bancarios, emprendimiento_nuevo, cambio_plan), `datos_actuales`, `datos_nuevos`, `estado` (pendiente/aprobada/rechazada), `comentario_admin`, `revisado_por` | Emprendedor crea → **Admin aprueba/rechaza** |
 | `notificaciones` | `destinatario_id` **o** `destinatario_rol: "ADMIN"`, `tipo`, `titulo`, `mensaje`, `enlace`, `leida`, `creado_en` | Todos crean (vía `comun.notificaciones.notificar`); cada rol lee las suyas |
 | `registro_actividad` | `usuario_id`, `rol`, `accion` ("reserva.aceptada"...), `entidad`, `entidad_id`, `fecha` – **sin datos personales ni bancarios** | Todos agregan; Admin lee |
 | `cache_google_places` | `place_id` único, `rating`, `resenas` (máx. 5) | [PODRÍA] |

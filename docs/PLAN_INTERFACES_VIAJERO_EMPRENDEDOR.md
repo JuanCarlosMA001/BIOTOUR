@@ -122,8 +122,8 @@ CP-06 (primer ingreso del emprendedor), CP-23 (registro sin mayor de edad → 40
 2. Componentes: `Filtros` (en la URL), `TarjetaEmprendimiento` (foto, nombre, comuna ·
    sector, "Desde $12.000 por persona/noche", "★ 4,7 · Excelente · 3 evaluaciones" o
    **"Nuevo en BioTour"**).
-3. Portada `/` con buscador simple que lleva a `/explorar` (el menú principal oficial es del
-   otro equipo).
+3. Sin portada propia: `/` lleva al login (o al inicio del rol si hay sesión). Explorar y la
+   ficha requieren sesión de viajero. La portada y el menú principal son del otro equipo.
 
 CT: CP-01, CP-11, CP-31; búsqueda < 3 s.
 

@@ -64,7 +64,7 @@ export default function Campana() {
                   <button type="button" className={`bt-notif ${x.leida ? "" : "nueva"}`} onClick={() => abrir(x)}>
                     <span className="fw-semibold d-block">{!x.leida && <span className="visually-hidden">Nueva: </span>}{x.titulo}</span>
                     <span className="small d-block">{x.mensaje}</span>
-                    <span className="small text-body-secondary">{formatoFecha(x.creado_en.slice(0, 10))}</span>
+                    <span className="small text-body-secondary">{formatoFecha(x.creado_en)}</span>
                   </button>
                 </li>
               ))}

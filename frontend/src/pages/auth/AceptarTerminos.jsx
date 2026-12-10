@@ -16,7 +16,7 @@ export default function AceptarTerminos() {
   async function enviar() {
     try {
       setUsuario(await aceptarTerminos("viajero", usuario.terminos_version_vigente));
-      navigate("/explorar", { replace: true });
+      navigate("/perfil", { replace: true });
     } catch (err) {
       setError(mensajeError(err));
     }

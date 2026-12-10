@@ -24,7 +24,9 @@ import NoEncontrado from "./pages/publico/NoEncontrado";
 import Terminos from "./pages/publico/Terminos";
 import DetalleReserva from "./pages/viajero/DetalleReserva";
 import EvaluarExperiencia from "./pages/viajero/EvaluarExperiencia";
+import MisResenas from "./pages/viajero/MisResenas";
 import MisReservas from "./pages/viajero/MisReservas";
+import Perfil from "./pages/viajero/Perfil";
 import SolicitarReserva from "./pages/viajero/SolicitarReserva";
 
 function PanelAdministrador() {
@@ -40,10 +42,8 @@ function PanelAdministrador() {
 export default function Rutas() {
   return (
     <Routes>
-      {/* Públicas */}
+      {/* Públicas: solo acceso (el menú principal lo desarrolla el otro equipo) */}
       <Route path="/" element={<Inicio />} />
-      <Route path="/explorar" element={<Explorar />} />
-      <Route path="/emprendimientos/:id" element={<FichaEmprendimiento />} />
       <Route path="/terminos/viajeros" element={<Terminos tipo="viajeros" />} />
       <Route path="/terminos/prestadores" element={<Terminos tipo="prestadores" />} />
       <Route path="/privacidad" element={<Terminos tipo="privacidad" />} />
@@ -59,8 +59,16 @@ export default function Rutas() {
         <Route path="/cuenta" element={<MiCuenta />} />
       </Route>
 
+      {/* Ficha: el viajero para reservar; el emprendedor para ver cómo la ven */}
+      <Route element={<RutaProtegida roles={["VIAJERO", "EMPRENDEDOR"]} />}>
+        <Route path="/emprendimientos/:id" element={<FichaEmprendimiento />} />
+      </Route>
+
       {/* Viajero */}
       <Route element={<RutaProtegida roles={["VIAJERO"]} />}>
+        <Route path="/perfil" element={<Perfil />} />
+        <Route path="/explorar" element={<Explorar />} />
+        <Route path="/mis-resenas" element={<MisResenas />} />
         <Route path="/reservar/:modalidadId" element={<SolicitarReserva />} />
         <Route path="/mis-reservas" element={<MisReservas />} />
         <Route path="/mis-reservas/:id" element={<DetalleReserva />} />

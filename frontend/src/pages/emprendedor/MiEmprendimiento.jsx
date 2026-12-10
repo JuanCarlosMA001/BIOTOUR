@@ -31,10 +31,10 @@ const BANCO = [
   { campo: "titular", nombre: "Titular" },
   { campo: "rut_titular", nombre: "RUT del titular" },
 ];
-const ESTADO_CAMBIO = { pendiente: "⏳ En revisión", aprobado: "✔ Aprobado", rechazado: "✖ Rechazado" };
+const ESTADO_CAMBIO = { pendiente: "⏳ En revisión", aprobada: "✔ Aprobada", rechazada: "✖ Rechazada" };
 const TIPO_CAMBIO = {
   informacion_publica: "Información", datos_bancarios: "Datos bancarios",
-  fotografia: "Nueva foto", eliminar_fotografia: "Eliminar foto",
+  fotografia: "Nueva foto", eliminar_fotografia: "Eliminar foto", cambio_plan: "Cambio de plan",
 };
 
 function Seccion({ id, titulo, children, nota }) {
@@ -72,7 +72,7 @@ export default function MiEmprendimiento() {
     });
     setInfo(Object.fromEntries(INFO.map((t) => [t.campo, emp[t.campo] || ""])));
   }, [emp]);
-  const cargarHistorial = () => listarCambios().then((l) => setHistorial(l.filter((c) => c.emprendimiento_id === emp.id))).catch(() => {});
+  const cargarHistorial = () => listarCambios().then((l) => setHistorial(l.filter((c) => c.emprendimiento_id === emp.id && c.tipo !== "cambio_plan"))).catch(() => {});
   useEffect(() => { cargarHistorial(); }, [emp.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function ejecutar(nombre, fn, exito) {
@@ -275,7 +275,7 @@ export default function MiEmprendimiento() {
               <tbody>
                 {historial.map((c) => (
                   <tr key={c.id}>
-                    <td>{formatoFecha(c.creado_en.slice(0, 10))}</td>
+                    <td>{formatoFecha(c.creado_en)}</td>
                     <td>{TIPO_CAMBIO[c.tipo] || c.tipo}</td>
                     <td className="small">{Object.keys(c.datos_nuevos).join(", ")}</td>
                     <td>{ESTADO_CAMBIO[c.estado] || c.estado}{c.comentario_admin && <div className="small">{c.comentario_admin}</div>}</td>

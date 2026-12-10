@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import Alerta from "../../components/comunes/Alerta";
 import Cargando from "../../components/comunes/Cargando";
 import EstadoBadge from "../../components/comunes/EstadoBadge";
@@ -13,7 +13,9 @@ const FILTROS = [
 ];
 
 export default function MisReservas() {
-  const [estado, setEstado] = useState("");
+  const [params, setParams] = useSearchParams();
+  const estado = FILTROS.some(([v]) => v === params.get("estado")) ? params.get("estado") : "";
+  const setEstado = (v) => setParams(v ? { estado: v } : {});
   const [datos, setDatos] = useState(null);
   const [error, setError] = useState(null);
 
@@ -24,7 +26,7 @@ export default function MisReservas() {
 
   return (
     <main className="container py-4">
-      <h1>Mis reservas</h1>
+      <h1>Gestionar reservas</h1>
       <div className="d-flex gap-2 flex-wrap my-3" role="group" aria-label="Filtrar por estado">
         {FILTROS.map(([v, t]) => (
           <button key={v} type="button" className={`btn btn-sm ${estado === v ? "btn-primary" : "btn-outline-primary"}`}

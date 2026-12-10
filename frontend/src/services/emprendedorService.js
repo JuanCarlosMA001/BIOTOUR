@@ -48,3 +48,7 @@ export const solicitarRevision = (id, motivo) => api.post(`${E}/evaluaciones/${i
 // Plan
 export const suscripcion = () => api.get(`${E}/suscripcion/`).then(d);
 export const noRenovar = () => api.post(`${E}/suscripcion/no-renovar/`).then(d);
+export const planes = () => api.get(`${E}/planes/`).then(d);
+export const solicitarCambioPlan = (planId, comentario) => api.post(`${E}/suscripcion/cambiar-plan/`, { plan_id: planId, comentario }).then(d);
+export const cancelarCambioPlan = () => api.delete(`${E}/suscripcion/cambiar-plan/`);
+export const renovar = () => api.post(`${E}/suscripcion/renovar/`).then(d);

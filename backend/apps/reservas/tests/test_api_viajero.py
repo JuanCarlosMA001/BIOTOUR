@@ -150,3 +150,18 @@ def test_mis_reservas_y_cotizar(cliente_viajero, cliente, solicitud, sitio, adic
         "modalidad_id": sitio.id, "fecha_inicio": d["fecha_inicio"], "fecha_fin": d["fecha_fin"],
         "personas": 2, "adicionales": f"{tinaja.id}:1,{desayuno.id}:1"})
     assert q.status_code == 200 and q.data["total_estimado"] == 83000
+
+
+def test_filtro_aceptadas_excluye_finalizadas(cliente_viajero, viajero, sitio, hoy):
+    base = {"viajero": viajero, "modalidad": sitio, "cantidad_personas": 2, "precio_unitario": 1,
+            "tipo_precio": "POR_NOCHE", "politica_cancelacion": "MODERADA",
+            "hora_inicio_servicio": "15:00", "subtotal_modalidad": 1, "total_estimado": 1,
+            "estado": "ACEPTADA"}
+    pasada = Reserva.objects.create(fecha_inicio=hoy - timedelta(days=5),
+                                    fecha_fin=hoy - timedelta(days=3), **base)
+    futura = Reserva.objects.create(fecha_inicio=hoy + timedelta(days=5),
+                                    fecha_fin=hoy + timedelta(days=7), **base)
+    ids = lambda estado: [r["id"] for r in cliente_viajero.get(  # noqa: E731
+        f"/api/v1/reservas/mias/?estado={estado}").data["results"]]
+    assert ids("ACEPTADA") == [futura.id]
+    assert ids("FINALIZADA") == [pasada.id]
