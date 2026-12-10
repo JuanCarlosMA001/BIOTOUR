@@ -1,9 +1,20 @@
--- BioTour – esquema MySQL/MariaDB generado desde las migraciones de Django (Fase 1).
+-- BioTour – esquema MySQL/MariaDB generado desde las migraciones de Django.
 -- NO editar a mano: la fuente de verdad son los modelos (backend/apps/*/models.py).
 -- Uso (otro equipo, sin Django):  mysql -u <usuario> -p biotour < biotour_mysql.sql
--- Generado: 2026-12-08
+-- Generado: 2026-12-10 · Una sola base de datos (MySQL/MariaDB).
 
 /*M!999999\- enable the sandbox mode */ 
+
+/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
+/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
+/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
+/*!40101 SET NAMES utf8mb4 */;
+/*!40103 SET @OLD_TIME_ZONE=@@TIME_ZONE */;
+/*!40103 SET TIME_ZONE='+00:00' */;
+/*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
+/*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
+/*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
+/*M!100616 SET @OLD_NOTE_VERBOSITY=@@NOTE_VERBOSITY, NOTE_VERBOSITY=0 */;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `actividad` (
@@ -73,23 +84,6 @@ CREATE TABLE `calendario_ics` (
   UNIQUE KEY `token` (`token`),
   UNIQUE KEY `emprendimiento_id` (`emprendimiento_id`),
   CONSTRAINT `calendario_ics_emprendimiento_id_8482fd9f_fk_emprendimiento_id` FOREIGN KEY (`emprendimiento_id`) REFERENCES `emprendimiento` (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `conexion_google` (
-  `id` bigint(20) NOT NULL AUTO_INCREMENT,
-  `refresh_token` longtext NOT NULL,
-  `calendario_destino_id` varchar(255) NOT NULL,
-  `calendario_origen_id` varchar(255) NOT NULL,
-  `importar_ocupados` tinyint(1) NOT NULL,
-  `conectado_en` datetime(6) NOT NULL,
-  `ultima_sincronizacion` datetime(6) DEFAULT NULL,
-  `estado` varchar(20) NOT NULL,
-  `usuario_id` bigint(20) NOT NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `usuario_id` (`usuario_id`),
-  CONSTRAINT `conexion_google_usuario_id_7bc0e520_fk_usuario_id` FOREIGN KEY (`usuario_id`) REFERENCES `usuario` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -258,22 +252,6 @@ CREATE TABLE `evaluacion` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `evento_google` (
-  `id` bigint(20) NOT NULL AUTO_INCREMENT,
-  `google_event_id` varchar(255) NOT NULL,
-  `creado_en` datetime(6) NOT NULL,
-  `disponibilidad_id` bigint(20) DEFAULT NULL,
-  `reserva_id` bigint(20) DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `google_event_id` (`google_event_id`),
-  KEY `evento_google_disponibilidad_id_26d3ecbd_fk_disponibilidad_id` (`disponibilidad_id`),
-  KEY `evento_google_reserva_id_049aa0c5_fk_reserva_id` (`reserva_id`),
-  CONSTRAINT `evento_google_disponibilidad_id_26d3ecbd_fk_disponibilidad_id` FOREIGN KEY (`disponibilidad_id`) REFERENCES `disponibilidad` (`id`),
-  CONSTRAINT `evento_google_reserva_id_049aa0c5_fk_reserva_id` FOREIGN KEY (`reserva_id`) REFERENCES `reserva` (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `foto` (
   `id` bigint(20) NOT NULL AUTO_INCREMENT,
   `imagen` varchar(255) NOT NULL,
@@ -314,6 +292,26 @@ CREATE TABLE `modalidad` (
   CONSTRAINT `modalidad_emprendimiento_id_b0bb2e97_fk_emprendimiento_id` FOREIGN KEY (`emprendimiento_id`) REFERENCES `emprendimiento` (`id`),
   CONSTRAINT `mod_precio_positivo` CHECK (`precio` > 0),
   CONSTRAINT `mod_capacidad_valida` CHECK (`capacidad_minima` <= `capacidad_maxima`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `notificacion` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `destinatario_rol` varchar(12) NOT NULL,
+  `tipo` varchar(40) NOT NULL,
+  `titulo` varchar(150) NOT NULL,
+  `mensaje` longtext NOT NULL,
+  `enlace` varchar(255) NOT NULL,
+  `datos` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL CHECK (json_valid(`datos`)),
+  `leida` tinyint(1) NOT NULL,
+  `creado_en` datetime(6) NOT NULL,
+  `destinatario_id` bigint(20) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `notif_usuario_idx` (`destinatario_id`,`leida`,`creado_en` DESC),
+  KEY `notif_rol_idx` (`destinatario_rol`,`leida`,`creado_en` DESC),
+  CONSTRAINT `notificacion_destinatario_id_20ab7bfa_fk_usuario_id` FOREIGN KEY (`destinatario_id`) REFERENCES `usuario` (`id`),
+  CONSTRAINT `notif_con_destinatario` CHECK (`destinatario_id` is not null or `destinatario_rol` <> '')
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -373,6 +371,25 @@ CREATE TABLE `plan` (
   `orden` smallint(5) unsigned NOT NULL CHECK (`orden` >= 0),
   PRIMARY KEY (`id`),
   UNIQUE KEY `nombre` (`nombre`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `registro_actividad` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `rol` varchar(12) NOT NULL,
+  `accion` varchar(60) NOT NULL,
+  `entidad` varchar(40) NOT NULL,
+  `entidad_id` bigint(20) unsigned DEFAULT NULL CHECK (`entidad_id` >= 0),
+  `detalle` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL CHECK (json_valid(`detalle`)),
+  `ip` char(39) DEFAULT NULL,
+  `fecha` datetime(6) NOT NULL,
+  `usuario_id` bigint(20) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `registro_actividad_usuario_id_0ed607e9_fk_usuario_id` (`usuario_id`),
+  KEY `actividad_accion_idx` (`accion`,`fecha` DESC),
+  KEY `actividad_entidad_idx` (`entidad`,`entidad_id`),
+  CONSTRAINT `registro_actividad_usuario_id_0ed607e9_fk_usuario_id` FOREIGN KEY (`usuario_id`) REFERENCES `usuario` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -451,6 +468,34 @@ CREATE TABLE `servicio_adicional` (
   KEY `servicio_adicional_emprendimiento_id_83103aef_fk_emprendim` (`emprendimiento_id`),
   CONSTRAINT `servicio_adicional_emprendimiento_id_83103aef_fk_emprendim` FOREIGN KEY (`emprendimiento_id`) REFERENCES `emprendimiento` (`id`),
   CONSTRAINT `adic_precio_positivo` CHECK (`precio` > 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `solicitud_cambio` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `tipo` varchar(20) NOT NULL,
+  `datos_actuales` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`datos_actuales`)),
+  `datos_nuevos` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL CHECK (json_valid(`datos_nuevos`)),
+  `comentario_emprendedor` longtext NOT NULL,
+  `estado` varchar(10) NOT NULL,
+  `comentario_admin` longtext NOT NULL,
+  `creado_en` datetime(6) NOT NULL,
+  `revisado_en` datetime(6) DEFAULT NULL,
+  `emprendedor_id` bigint(20) NOT NULL,
+  `emprendimiento_id` bigint(20) DEFAULT NULL,
+  `modalidad_id` bigint(20) DEFAULT NULL,
+  `revisado_por_id` bigint(20) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `solicitud_cambio_emprendimiento_id_c5dce2c9_fk_emprendimiento_id` (`emprendimiento_id`),
+  KEY `solicitud_cambio_modalidad_id_58aca874_fk_modalidad_id` (`modalidad_id`),
+  KEY `solicitud_cambio_revisado_por_id_173c0011_fk_usuario_id` (`revisado_por_id`),
+  KEY `cambio_estado_idx` (`estado`,`creado_en` DESC),
+  KEY `cambio_emprendedor_idx` (`emprendedor_id`,`tipo`,`estado`),
+  CONSTRAINT `solicitud_cambio_emprendedor_id_08bd7b6c_fk_usuario_id` FOREIGN KEY (`emprendedor_id`) REFERENCES `usuario` (`id`),
+  CONSTRAINT `solicitud_cambio_emprendimiento_id_c5dce2c9_fk_emprendimiento_id` FOREIGN KEY (`emprendimiento_id`) REFERENCES `emprendimiento` (`id`),
+  CONSTRAINT `solicitud_cambio_modalidad_id_58aca874_fk_modalidad_id` FOREIGN KEY (`modalidad_id`) REFERENCES `modalidad` (`id`),
+  CONSTRAINT `solicitud_cambio_revisado_por_id_173c0011_fk_usuario_id` FOREIGN KEY (`revisado_por_id`) REFERENCES `usuario` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -558,3 +603,13 @@ CREATE TABLE `usuario_user_permissions` (
   CONSTRAINT `usuario_user_permissions_usuario_id_693d9c50_fk_usuario_id` FOREIGN KEY (`usuario_id`) REFERENCES `usuario` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+/*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
+
+/*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
+/*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
+/*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;
+/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
+/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
+/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+/*M!100616 SET NOTE_VERBOSITY=@OLD_NOTE_VERBOSITY */;
+

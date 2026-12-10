@@ -215,7 +215,7 @@ export default function FichaEmprendimiento() {
                 <SelectorAdicionales adicionales={adicionalesCompatibles} seleccion={reserva.adicionales}
                   onChange={(adicionales) => setReserva({ ...reserva, adicionales })} />
                 <Alerta tipo="warning" className="small mt-2">{errorCot}</Alerta>
-                <ResumenTotal modalidad={modalidad} cotizacion={cotizacion} personas={reserva.personas} />
+                {cotizacion?.disponible && <ResumenTotal modalidad={modalidad} cotizacion={cotizacion} personas={reserva.personas} />}
                 <button type="button" className="btn btn-accion w-100 mt-3" disabled={!cotizacion || !cotizacion.disponible} onClick={solicitar}>
                   Solicitar reserva
                 </button>

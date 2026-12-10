@@ -7,5 +7,5 @@ urlpatterns = [
     path("salud/", SaludView.as_view(), name="salud"),
     path("notificaciones/", NotificacionesView.as_view(), name="notificaciones"),
     path("notificaciones/marcar-todas/", MarcarTodasView.as_view(), name="notificaciones_todas"),
-    path("notificaciones/<str:pk>/leida/", MarcarLeidaView.as_view(), name="notificacion_leida"),
+    path("notificaciones/<int:pk>/leida/", MarcarLeidaView.as_view(), name="notificacion_leida"),
 ]

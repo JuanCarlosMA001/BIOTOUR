@@ -5,7 +5,7 @@ Interfaces: Viajero, Emprendedor y Administrador.
 
 - **Backend:** Python 3.12, Django 5.2 + Django REST Framework, JWT.
 - **Frontend:** React 19 + Vite, React Router 7, Bootstrap 5.
-- **Bases de datos:** MySQL 8.4 (estructurada) y MongoDB 8 (no estructurada).
+- **Base de datos:** una sola, MySQL 8.4 / MariaDB (relacional, con columnas JSON donde los datos varían).
 - **Plan completo de construcción:** `INSTRUCCIONES_BIOTOUR.txt`.
 
 ## Levantar el proyecto en local (sin Docker, macOS)
@@ -17,8 +17,8 @@ Requisito: [Homebrew](https://brew.sh).
 ./iniciar.sh        # cada vez que quieras trabajar (Ctrl + C para detener)
 ```
 
-`instalar_mac.sh` usa el MariaDB o MySQL que ya tengas (si no hay ninguno instala MySQL 8.4)
-y el MongoDB que ya tengas (si no hay, instala MongoDB 8). Crea la base `biotour` y el usuario
+`instalar_mac.sh` usa el MariaDB o MySQL que ya tengas (si no hay ninguno instala MySQL 8.4).
+Crea la base `biotour` y el usuario
 `biotour_app` (sin privilegios de root), el entorno de Python en `backend/.venv` y los paquetes
 de npm.
 
@@ -48,14 +48,13 @@ cp .env.example .env
 docker compose up --build
 ```
 
-Levanta MySQL 8.4, MongoDB 8, el backend, el frontend, Adminer (http://localhost:8080) y
-mongo-express (http://localhost:8081). No usar al mismo tiempo que `./iniciar.sh` (mismos puertos).
-GitHub Actions prueba siempre contra MySQL 8.4 y MongoDB 8.
+Levanta MySQL 8.4, el backend, el frontend y Adminer (http://localhost:8080). No usar al mismo tiempo que `./iniciar.sh` (mismos puertos).
+GitHub Actions prueba siempre contra MySQL 8.4.
 
 ## Estructura
 
 - `backend/` – Django (`config/` y `apps/`: usuarios, catalogo, reservas, emprendedor,
-  calificaciones, suscripciones, integraciones, administracion, comun).
+  calificaciones, suscripciones, integraciones, comun).
 - `frontend/` – React (`src/pages`, `src/components`, `src/services`, ...).
 - `docs/` – informes, términos legales, información del cliente, pruebas y despliegue.
 - `docker/` – scripts de inicialización de MySQL (solo para Docker Compose).
@@ -64,8 +63,7 @@ GitHub Actions prueba siempre contra MySQL 8.4 y MongoDB 8.
 
 ```bash
 cd backend && source .venv/bin/activate
-python manage.py migrate               # 30 tablas MySQL/MariaDB
-python manage.py crear_indices_mongo   # colecciones MongoDB con validación e índices
+python manage.py migrate               # 31 tablas MySQL/MariaDB
 python manage.py cargar_datos_demo     # datos demo (--borrar para recargar)
 ```
 
@@ -79,7 +77,7 @@ Modelo, diagrama E-R y contrato con el equipo del menú principal / administrado
 ## Estado
 
 - Fase 0 (entorno) completa.
-- Fase 1 (modelo de datos, MongoDB, datos demo, reglas de negocio probadas) completa.
+- Fase 1 (modelo de datos, datos demo, reglas de negocio probadas) completa.
 - Login, registro, roles, T&C y primer ingreso del prestador: completos.
 - Sin sesión solo se muestran «Iniciar sesión» y «Crear cuenta» (la portada y el menú
   principal los desarrolla el otro equipo).
@@ -92,8 +90,10 @@ Modelo, diagrama E-R y contrato con el equipo del menú principal / administrado
   modalidades y adicionales, evaluaciones recibidas, enlace ICS para Google Calendar y mi plan.
 - Mi plan con pestañas (plan actual, cambiar plan, pagos) y los 3 planes: Presencia Digital
   ($24.990), Impulso BioTour ($119.990) y BioTour a tu Medida (a convenir). El cambio de plan
-  es una solicitud que aprueba BioTour (`solicitudes_cambio`, tipo `cambio_plan`).
-- Campana de notificaciones para todos los roles (MongoDB).
+  es una solicitud que aprueba BioTour (tabla `solicitud_cambio`, tipo `CAMBIO_PLAN`).
+- Campana de notificaciones para todos los roles (tabla `notificacion`).
+- Una sola base de datos (MySQL/MariaDB): notificaciones, bitácora y solicitudes de cambio
+  pasaron de MongoDB a tablas relacionales con llaves foráneas.
 - Pendiente: wireframes en Figma (paso 2), plan de pruebas formal (15) e integración con el
   equipo del administrador (16), según
   [`docs/PLAN_INTERFACES_VIAJERO_EMPRENDEDOR.md`](docs/PLAN_INTERFACES_VIAJERO_EMPRENDEDOR.md).

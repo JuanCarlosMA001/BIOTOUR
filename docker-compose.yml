@@ -3,7 +3,6 @@
 #   Frontend  http://localhost:5173
 #   API docs  http://localhost:8000/api/docs/
 #   Adminer   http://localhost:8080   (MySQL)
-#   Mongo UI  http://localhost:8081   (mongo-express)
 
 services:
   mysql:
@@ -26,27 +25,11 @@ services:
       timeout: 5s
       retries: 30
 
-  mongo:
-    image: mongo:8
-    environment:
-      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER}
-      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD}
-    ports:
-      - "27017:27017"
-    volumes:
-      - mongo_data:/data/db
-    healthcheck:
-      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
-      interval: 5s
-      timeout: 5s
-      retries: 30
-
   backend:
     build: ./backend
     env_file: .env
     environment:
       DB_HOST: mysql
-      MONGO_URI: mongodb://${MONGO_ROOT_USER}:${MONGO_ROOT_PASSWORD}@mongo:27017/?authSource=admin
     command: sh -c "python manage.py migrate --noinput && python manage.py runserver 0.0.0.0:8000"
     ports:
       - "8000:8000"
@@ -54,8 +37,6 @@ services:
       - ./backend:/app
     depends_on:
       mysql:
-        condition: service_healthy
-      mongo:
         condition: service_healthy
 
   frontend:
@@ -79,20 +60,6 @@ services:
     depends_on:
       - mysql
 
-  mongo-express:
-    image: mongo-express
-    ports:
-      - "8081:8081"
-    environment:
-      ME_CONFIG_MONGODB_URL: mongodb://${MONGO_ROOT_USER}:${MONGO_ROOT_PASSWORD}@mongo:27017/?authSource=admin
-      ME_CONFIG_BASICAUTH_ENABLED: "true"
-      ME_CONFIG_BASICAUTH_USERNAME: ${MONGO_EXPRESS_USER}
-      ME_CONFIG_BASICAUTH_PASSWORD: ${MONGO_EXPRESS_PASSWORD}
-    depends_on:
-      mongo:
-        condition: service_healthy
-
 volumes:
   mysql_data:
-  mongo_data:
   frontend_node_modules:

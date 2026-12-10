@@ -38,7 +38,6 @@ INSTALLED_APPS = [
     "apps.calificaciones",
     "apps.suscripciones",
     "apps.integraciones",
-    "apps.administracion",
 ]
 
 MIDDLEWARE = [
@@ -86,9 +85,6 @@ DATABASES = {
         "TEST": {"CHARSET": "utf8mb4", "COLLATION": "utf8mb4_unicode_ci"},
     }
 }
-
-MONGO_URI = env("MONGO_URI", default="mongodb://127.0.0.1:27017/")
-MONGO_DB_NAME = env("MONGO_DB_NAME", default="biotour")
 
 AUTH_USER_MODEL = "usuarios.Usuario"
 

@@ -4,7 +4,7 @@ from datetime import timedelta
 import pytest
 from django.utils import timezone
 
-from apps.comun.mongo import get_db
+from apps.emprendedor.models import SolicitudCambio
 from apps.suscripciones.models import Plan, Suscripcion
 
 pytestmark = pytest.mark.django_db
@@ -49,13 +49,12 @@ def test_solicitar_cambio_queda_pendiente_y_no_cambia_el_plan(cliente_emprendedo
     assert r.status_code == 201 and r.data["solicitud_pendiente"]["plan"] == "Impulso BioTour"
     suscrito.refresh_from_db()
     assert suscrito.plan_id == planes[0].id  # lo aplica el admin al registrar el pago
-    doc = get_db().solicitudes_cambio.find_one({"tipo": "cambio_plan"})
-    assert doc["datos_actuales"]["plan"] == "Presencia Digital"
+    s = SolicitudCambio.objects.get(tipo="CAMBIO_PLAN")
+    assert s.datos_actuales["plan"] == "Presencia Digital"
     # una nueva solicitud reemplaza a la anterior
     cliente_emprendedor.post(f"{E}/suscripcion/cambiar-plan/", {"plan_id": planes[2].id},
                              format="json")
-    assert get_db().solicitudes_cambio.count_documents({"tipo": "cambio_plan",
-                                                        "estado": "pendiente"}) == 1
+    assert SolicitudCambio.objects.filter(tipo="CAMBIO_PLAN", estado="PENDIENTE").count() == 1
     assert cliente_emprendedor.delete(f"{E}/suscripcion/cambiar-plan/").status_code == 204
     assert cliente_emprendedor.get(f"{E}/planes/").data["solicitud_pendiente"] is None
 

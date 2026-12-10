@@ -253,13 +253,13 @@ CAMBIOS DE LA VERSIÓN 2 (respecto de la versión 1)
 --------------------------------------------------------------------------------
 
 4.1  Lenguajes: Python 3.12+, JavaScript (ES2022+) con JSX, SQL (MySQL vía ORM),
-     documentos JSON/BSON (MongoDB), HTML5, CSS3. Sin TypeScript.
+     JSON (columnas JSON de MySQL), HTML5, CSS3. Sin TypeScript.
 
 4.2  Backend
      - Django 5.2 LTS + Django REST Framework.
      - djangorestframework-simplejwt con "token_blacklist".
      - django-cors-headers, django-filter, drf-spectacular (/api/docs/).
-     - mysqlclient (en macOS: brew install mysql-client pkg-config), PyMongo.
+     - mysqlclient (en macOS: brew install mysql-client pkg-config).
      - Pillow (validación de imágenes), django-environ (variables de entorno).
      - icalendar (generar el calendario ICS para Google Calendar).
      - cryptography (cifrar datos bancarios y tokens de Google en la base).
@@ -276,9 +276,10 @@ CAMBIOS DE LA VERSIÓN 2 (respecto de la versión 1)
      - date-fns (locale "es").
      - Componentes propios: Calendario, SelectorEstrellas, BarraPolitica.
 
-4.4  Bases de datos: MySQL 8.4 LTS (estructurada) y MongoDB 8 (no estructurada).
+4.4  Base de datos: una sola, MySQL 8.4 LTS / MariaDB (relacional; columnas JSON
+     para los datos de forma variable).
 
-4.5  Infraestructura: Docker Compose (MySQL, MongoDB, Adminer, mongo-express),
+4.5  Infraestructura: Docker Compose (MySQL, Adminer),
      Git + GitHub, GitHub Actions; producción con Linux + Nginx + Gunicorn + HTTPS
      (Let's Encrypt) + cron. Microsoft Planner/Excel y Figma.
      Servicios externos: Google Cloud (proyecto con Calendar API y, opcional,
@@ -300,14 +301,13 @@ CAMBIOS DE LA VERSIÓN 2 (respecto de la versión 1)
 5.2  Componentes en ejecución
      Navegador (React) ⇄ HTTPS ⇄ Nginx ⇄ Gunicorn ⇄ Django + DRF
                                           ├─ ORM      → MySQL
-                                          ├─ PyMongo  → MongoDB
                                           ├─ (salida) → Google Calendar API / Places API
                                           └─ (entrada) ← Google Calendar lee el
                                                          enlace ICS del emprendedor
      cron del servidor → comandos de gestión (suscripciones, permanencia,
      sincronización de calendarios).
-     Desarrollo: Vite (5173) con proxy a Django (8000); MySQL (3306) y MongoDB
-     (27017) en Docker.
+     Desarrollo: Vite (5173) con proxy a Django (8000); MySQL (3306) en Docker
+     o instalado con Homebrew.
 
 5.3  Apps de Django
      - usuarios        → cuentas, registro, login, perfiles, aceptación de T&C.
@@ -319,8 +319,7 @@ CAMBIOS DE LA VERSIÓN 2 (respecto de la versión 1)
      - calificaciones  → evaluaciones, moderación, promedios, permanencia.
      - suscripciones   → planes, suscripciones, pagos registrados.
      - integraciones   → calendario ICS, Google Calendar, Google Places.
-     - administracion  → endpoints del panel de administrador (sin modelos propios).
-     - comun           → MongoDB, registro de actividad, notificaciones, permisos,
+     - comun           → registro de actividad, notificaciones, permisos,
                          paginación, errores, validadores, cifrado.
 
 5.4  La lógica de negocio vive en services.py de cada app (aceptar reserva, calcular
@@ -354,11 +353,9 @@ BIOTOUR/
     apps/suscripciones/     (ídem + management/commands/actualizar_suscripciones)
     apps/integraciones/     (ics.py, google_calendar.py, google_places.py +
                              management/commands/sincronizar_calendarios)
-    apps/administracion/    (sin modelos)
-    apps/comun/             (mongo.py, actividad.py, notificaciones.py,
+    apps/comun/             (models.py, actividad.py, notificaciones.py,
                              permisos.py, paginacion.py, excepciones.py,
-                             validadores.py, cifrado.py + management/commands/
-                             crear_indices_mongo)
+                             validadores.py, cifrado.py)
     media/servicios, media/pendientes
     scripts/                (respaldos, prueba de concurrencia)
   frontend/
@@ -688,20 +685,20 @@ Diagrama de relaciones (resumen):
 
 
 --------------------------------------------------------------------------------
-8. LÓGICA DE BASE DE DATOS – MONGODB (NO ESTRUCTURADA)
+8. TABLAS DE FLUJO CON EL ADMINISTRADOR (MISMA BASE MYSQL)
 --------------------------------------------------------------------------------
 
-Base "biotour". Cliente PyMongo único (comun/mongo.py). Relación con MySQL solo
-por identificadores numéricos. Si MongoDB falla, la acción principal NO falla
-(se registra el error en el log).
+Viven en la misma base MySQL "biotour", con llaves foráneas reales. Los datos de
+forma variable van en columnas JSON. Si guardar un aviso o un registro falla, la
+acción principal NO falla (se registra el error en el log).
 
-8.1  solicitudes_cambio  (RF-09, HU-05, HU-09)
-     - _id, emprendimiento_id, modalidad_id (opcional), emprendedor_id
-     - tipo: "fotografia" | "eliminar_fotografia" | "informacion_publica" |
-       "datos_bancarios" | "emprendimiento_nuevo"
+8.1  solicitud_cambio  (RF-09, HU-05, HU-09)
+     - id, emprendimiento_id, modalidad_id (opcional), emprendedor_id
+     - tipo: FOTOGRAFIA | ELIMINAR_FOTOGRAFIA | INFORMACION_PUBLICA |
+       DATOS_BANCARIOS | CAMBIO_PLAN
      - datos_actuales (copia para comparar), datos_nuevos (solo lo que cambia;
        los datos bancarios propuestos se guardan cifrados)
-     - comentario_emprendedor, estado ("pendiente" | "aprobada" | "rechazada"),
+     - comentario_emprendedor, estado (PENDIENTE | APROBADA | RECHAZADA),
        comentario_admin, creado_en, revisado_en, revisado_por
      - Índices: (estado, creado_en), (emprendedor_id, estado),
        (emprendimiento_id).
@@ -709,7 +706,7 @@ por identificadores numéricos. Si MongoDB falla, la acción principal NO falla
      - Aprobar aplica los cambios en MySQL (o publica la foto); si falla, sigue
        pendiente. Rechazar borra la foto pendiente y guarda el comentario.
 
-8.2  registro_actividad  (trazabilidad; solo se agregan documentos)
+8.2  registro_actividad  (trazabilidad; solo se agregan filas)
      usuario_id, rol, accion ("reserva.creada", "reserva.aceptada",
      "reserva.cancelada_viajero", "reserva.cancelada_prestador",
      "reembolso.realizado", "calendario.bloqueo", "modalidad.creada",
@@ -719,8 +716,8 @@ por identificadores numéricos. Si MongoDB falla, la acción principal NO falla
      ...), entidad, entidad_id, detalle (sin datos personales, sin datos bancarios),
      ip, fecha. Índices: fecha, (usuario_id, fecha), (entidad, entidad_id).
 
-8.3  notificaciones  (avisos dentro de la plataforma)
-     - _id, destinatario_id (o destinatario_rol "ADMIN" para todos los admins),
+8.3  notificacion  (avisos dentro de la plataforma)
+     - id, destinatario_id (o destinatario_rol "ADMIN" para todos los admins),
        tipo, titulo, mensaje, enlace (ruta del frontend), datos, leida, creado_en
      - Tipos: nueva_solicitud, solicitud_aceptada, solicitud_rechazada,
        reserva_cancelada, reembolso_pendiente, evaluacion_por_moderar,
@@ -731,7 +728,7 @@ por identificadores numéricos. Si MongoDB falla, la acción principal NO falla
      - Índices: (destinatario_id, leida, creado_en), (destinatario_rol, leida).
      - [PODRÍA] Las notificaciones importantes también se envían por correo.
 
-8.4  cache_google_places [PODRÍA]
+8.4  cache_google_places [PODRÍA, no implementada]
      place_id, rating, cantidad, reseñas (máx. 5), obtenido_en. Se refresca como
      máximo una vez al día y se respeta la atribución obligatoria de Google.
 
@@ -1084,8 +1081,8 @@ tu experiencia?", rangos de calificación, lista con "Nuevo en BioTour", aviso
      requiere aprobación de BioTour (previene fraude por cuenta robada), no se
      escriben en logs ni en el registro de actividad. La interfaz advierte al
      viajero verificar antes de transferir.
-12.5 Entradas: serializadores de DRF; solo ORM; en MongoDB nunca se pasan objetos
-     del usuario directo a las consultas; React escapa contenido (prohibido
+12.5 Entradas: serializadores de DRF; solo ORM (nunca SQL armado con texto del
+     usuario); React escapa contenido (prohibido
      dangerouslySetInnerHTML; las reseñas se muestran como texto plano); imágenes
      validadas (tipo real, 5 MB, nombre aleatorio).
 12.6 Integraciones: el token del ICS es aleatorio, largo y regenerable; el feed no
@@ -1094,7 +1091,7 @@ tu experiencia?", rangos de calificación, lista con "Nuevo en BioTour", aviso
      revocar con "Desconectar". La clave de Places API se restringe por IP/dominio.
 12.7 Producción: DEBUG desactivado, ALLOWED_HOSTS, HTTPS obligatorio, HSTS, CSP
      básica, CORS solo al dominio del frontend, usuario de BD con privilegios
-     mínimos, respaldos (mysqldump + mongodump), pip-audit y npm audit.
+     mínimos, respaldos (mysqldump), pip-audit y npm audit.
 12.8 Ética y ciudadanía digital (rúbrica 1.1.5.14)
      - Mayoría de edad declarada y aceptación expresa y versionada de T&C y de la
        política de privacidad.
@@ -1126,7 +1123,7 @@ tu experiencia?", rangos de calificación, lista con "Nuevo en BioTour", aviso
                              reembolsos con más de 3 días hábiles.
 - sincronizar_calendarios    [PODRÍA] (cada 30 min): importa días ocupados desde
                              Google para quienes lo activaron.
-- respaldos                  (diario): mysqldump y mongodump.
+- respaldos                  (diario): mysqldump.
 
 
 --------------------------------------------------------------------------------
@@ -1148,14 +1145,14 @@ tu experiencia?", rangos de calificación, lista con "Nuevo en BioTour", aviso
 --------------------------------------------------------------------------------
 
 FASE 0 – Entorno (cronograma 3.2, sem. 1-2)
-  Repositorio, Docker Compose (MySQL 8.4 utf8mb4 + MongoDB 8), Django con settings
+  Repositorio, Docker Compose (MySQL 8.4 utf8mb4), Django con settings
   por entorno, apps vacías, DRF/JWT/CORS/filtros/spectacular, React con Vite,
   proxy, ESLint, pytest, Jest, GitHub Actions.
   CT: bases levantadas, migraciones sin error, /api/docs/ responde, CI en verde.
 
 FASE 1 – Modelo de datos y datos demo
   Usuario personalizado (ANTES de la primera migración); todos los modelos de la
-  sección 7 con restricciones e índices; índices de MongoDB; /admin de Django;
+  sección 7 con restricciones e índices; /admin de Django;
   comando cargar_datos_demo: 1 admin; 3 emprendedores con perfil (uno con un
   complejo de cabañas 2/4/6/8 personas + tinaja y desayuno; uno de canopy con
   circuitos 200/300/500 m + arriendo de equipo; uno de camping "Camping Ribera del

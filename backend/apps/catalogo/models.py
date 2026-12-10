@@ -227,7 +227,7 @@ def ruta_foto(instancia, nombre):
 
 
 class Foto(models.Model):
-    """Fotos PUBLICADAS. Las propuestas esperan en media/pendientes (MongoDB)."""
+    """Fotos PUBLICADAS. Las propuestas esperan en media/pendientes (tabla solicitud_cambio)."""
 
     emprendimiento = models.ForeignKey(Emprendimiento, on_delete=models.CASCADE,
                                        related_name="fotos")

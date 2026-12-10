@@ -8,7 +8,7 @@ from PIL import Image
 from rest_framework.test import APIClient
 
 from apps.catalogo.models import Disponibilidad
-from apps.comun.mongo import get_db
+from apps.emprendedor.models import SolicitudCambio
 from apps.integraciones.models import CalendarioIcs
 from apps.reservas.models import Reserva
 
@@ -172,11 +172,11 @@ def test_cp26_ics_sin_datos_sensibles_y_regenerable(cliente_emprendedor, pendien
 
 def test_propuesta_de_cambio_queda_pendiente(cliente_emprendedor, camping):
     r = cliente_emprendedor.post(f"{E}/cambios/", {
-        "emprendimiento_id": camping.id, "tipo": "datos_bancarios",
+        "emprendimiento_id": camping.id, "tipo": "DATOS_BANCARIOS",
         "datos_nuevos": {"numero_cuenta": "999"}}, format="json")
     assert r.status_code == 201
-    doc = get_db().solicitudes_cambio.find_one({"emprendimiento_id": camping.id})
-    assert doc["estado"] == "pendiente" and doc["datos_nuevos"]["numero_cuenta"] != "999"
+    s = SolicitudCambio.objects.get(emprendimiento=camping)
+    assert s.estado == "PENDIENTE" and s.datos_nuevos["numero_cuenta"] != "999"  # cifrado
     lista = cliente_emprendedor.get(f"{E}/cambios/").data
     assert lista[0]["datos_nuevos"] == {"numero_cuenta": "••••"}
 

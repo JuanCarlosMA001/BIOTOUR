@@ -16,7 +16,6 @@ import Modalidades from "./pages/emprendedor/Modalidades";
 import Resumen from "./pages/emprendedor/Resumen";
 import Solicitudes from "./pages/emprendedor/Solicitudes";
 import AccesoDenegado from "./pages/publico/AccesoDenegado";
-import EstadoSistema from "./pages/publico/EstadoSistema";
 import Explorar from "./pages/publico/Explorar";
 import FichaEmprendimiento from "./pages/publico/FichaEmprendimiento";
 import Inicio from "./pages/publico/Inicio";
@@ -47,7 +46,6 @@ export default function Rutas() {
       <Route path="/terminos/viajeros" element={<Terminos tipo="viajeros" />} />
       <Route path="/terminos/prestadores" element={<Terminos tipo="prestadores" />} />
       <Route path="/privacidad" element={<Terminos tipo="privacidad" />} />
-      <Route path="/estado" element={<EstadoSistema />} />
       <Route path="/login" element={<Login />} />
       <Route path="/registro" element={<Registro />} />
       <Route path="/aceptar-terminos" element={<AceptarTerminos />} />

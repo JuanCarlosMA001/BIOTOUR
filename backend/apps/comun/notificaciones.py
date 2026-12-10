@@ -1,12 +1,10 @@
-"""Notificaciones dentro de la plataforma (sección 8.3), en MongoDB.
+"""Notificaciones dentro de la plataforma (sección 8.3).
 
-Formato compartido con el panel del administrador del otro grupo (sección 14.2).
+Formato compartido con el panel del administrador del otro equipo (sección 14.2).
 """
 import logging
 
-from django.utils import timezone
-
-from .mongo import get_db
+from django.db import transaction
 
 logger = logging.getLogger(__name__)
 
@@ -22,23 +20,17 @@ TIPOS = {
 def notificar(tipo, titulo, mensaje, destinatario_id=None, destinatario_rol=None,
               enlace="", datos=None):
     """Crea una notificación para un usuario o para todos los de un rol ("ADMIN")."""
+    from .models import Notificacion
+
     if tipo not in TIPOS:
         raise ValueError(f"Tipo de notificación desconocido: {tipo}")
-    if destinatario_id is None and destinatario_rol is None:
+    if destinatario_id is None and not destinatario_rol:
         raise ValueError("Se necesita destinatario_id o destinatario_rol.")
-    documento = {
-        "destinatario_id": destinatario_id,
-        "destinatario_rol": destinatario_rol,
-        "tipo": tipo,
-        "titulo": titulo,
-        "mensaje": mensaje,
-        "enlace": enlace,
-        "datos": dict(datos or {}),
-        "leida": False,
-        "creado_en": timezone.now(),
-    }
     try:
-        return get_db().notificaciones.insert_one(documento).inserted_id
-    except Exception:  # noqa: BLE001
+        with transaction.atomic():  # savepoint: si falla, no rompe la transacción externa
+            return Notificacion.objects.create(
+                destinatario_id=destinatario_id, destinatario_rol=destinatario_rol or "", tipo=tipo,
+                titulo=titulo[:150], mensaje=mensaje, enlace=enlace, datos=dict(datos or {}))
+    except Exception:  # noqa: BLE001 – un aviso nunca debe botar la acción principal
         logger.exception("No se pudo crear la notificación %s", tipo)
         return None

@@ -6,7 +6,6 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 nc -z 127.0.0.1 3306  2>/dev/null || brew services start "$(brew list --formula | grep -m1 -E '^(mariadb|mysql)')" >/dev/null
-nc -z 127.0.0.1 27017 2>/dev/null || brew services start "$(brew list --formula | grep -m1 '^mongodb-community')" >/dev/null
 
 source backend/.venv/bin/activate
 (cd backend && python manage.py migrate --noinput >/dev/null)

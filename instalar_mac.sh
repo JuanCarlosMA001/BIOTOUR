@@ -18,16 +18,9 @@ else
 fi
 brew list pkgconf >/dev/null 2>&1 || brew install pkgconf
 brew list node    >/dev/null 2>&1 || brew install node
-MONGO=$(brew list --formula | grep -m1 '^mongodb-community' || true)
-if [ -z "$MONGO" ] && ! nc -z 127.0.0.1 27017 2>/dev/null; then
-  brew tap mongodb/brew
-  brew install mongodb-community@8.0
-  MONGO=mongodb-community@8.0
-fi
 
-echo "==> 2/6 Iniciar $MOTOR y MongoDB (quedan activos al reiniciar el Mac)"
+echo "==> 2/6 Iniciar $MOTOR (queda activo al reiniciar el Mac)"
 nc -z 127.0.0.1 3306  2>/dev/null || brew services start "$MOTOR" >/dev/null
-nc -z 127.0.0.1 27017 2>/dev/null || brew services start "$MONGO" >/dev/null
 for _ in $(seq 1 30); do nc -z 127.0.0.1 3306 2>/dev/null && break; sleep 1; done
 
 echo "==> 3/6 Archivo .env"
@@ -37,8 +30,6 @@ if [ ! -f .env ]; then
   sed -e "s|^DJANGO_SECRET_KEY=.*|DJANGO_SECRET_KEY=$(gen 50)|" \
       -e "s|^DB_PASSWORD=.*|DB_PASSWORD=$(gen 18)|" \
       -e "s|^MYSQL_ROOT_PASSWORD=.*|MYSQL_ROOT_PASSWORD=$(gen 18)|" \
-      -e "s|^MONGO_ROOT_PASSWORD=.*|MONGO_ROOT_PASSWORD=$(gen 18)|" \
-      -e "s|^MONGO_EXPRESS_PASSWORD=.*|MONGO_EXPRESS_PASSWORD=$(gen 12)|" \
       -e "s|^FERNET_KEY=.*|FERNET_KEY=$FK|" .env.example > .env
   echo "    .env creado con claves aleatorias"
 fi
@@ -63,7 +54,6 @@ source .venv/bin/activate
 pip install -q --upgrade pip
 pip install -q -r requirements-dev.txt
 python manage.py migrate --noinput
-python manage.py crear_indices_mongo
 python manage.py cargar_datos_demo 2>/dev/null || echo "    (datos demo ya cargados)"
 deactivate
 cd ..

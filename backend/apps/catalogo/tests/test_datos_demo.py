@@ -1,9 +1,8 @@
-"""Los comandos de la Fase 1 cargan datos coherentes y crean las colecciones de MongoDB."""
+"""Los datos demo son coherentes; notificaciones y bitácora se guardan en MySQL."""
 import pytest
 from django.core.management import call_command
 
 from apps.catalogo.models import Emprendimiento
-from apps.comun.mongo import get_db
 from apps.reservas.models import Reserva
 
 
@@ -22,11 +21,14 @@ def test_cargar_datos_demo(settings, tmp_path):
     assert Emprendimiento.objects.count() == 3
 
 
-def test_crear_indices_mongo():
-    call_command("crear_indices_mongo")
-    db = get_db()
-    assert {"solicitudes_cambio", "registro_actividad", "notificaciones"} <= set(
-        db.list_collection_names())
+@pytest.mark.django_db
+def test_notificacion_y_bitacora_en_mysql():
+    from apps.comun.actividad import registrar
+    from apps.comun.models import Notificacion, RegistroActividad
     from apps.comun.notificaciones import notificar
-    assert notificar("nueva_solicitud", "Nueva solicitud", "Tienes una solicitud",
-                     destinatario_id=1, enlace="/emprendedor/solicitudes") is not None
+
+    n = notificar("nueva_solicitud", "Nueva solicitud", "Tienes una solicitud",
+                  destinatario_rol="ADMIN", enlace="/emprendedor/solicitudes")
+    assert Notificacion.objects.filter(pk=n.pk, leida=False).exists()
+    registrar(None, "prueba.accion", "reserva", 1, {"x": 1})
+    assert RegistroActividad.objects.filter(accion="prueba.accion", entidad_id=1).exists()

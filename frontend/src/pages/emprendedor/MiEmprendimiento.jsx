@@ -31,11 +31,7 @@ const BANCO = [
   { campo: "titular", nombre: "Titular" },
   { campo: "rut_titular", nombre: "RUT del titular" },
 ];
-const ESTADO_CAMBIO = { pendiente: "⏳ En revisión", aprobada: "✔ Aprobada", rechazada: "✖ Rechazada" };
-const TIPO_CAMBIO = {
-  informacion_publica: "Información", datos_bancarios: "Datos bancarios",
-  fotografia: "Nueva foto", eliminar_fotografia: "Eliminar foto", cambio_plan: "Cambio de plan",
-};
+const ICONO_CAMBIO = { PENDIENTE: "⏳", APROBADA: "✔", RECHAZADA: "✖" };
 
 function Seccion({ id, titulo, children, nota }) {
   return (
@@ -72,7 +68,7 @@ export default function MiEmprendimiento() {
     });
     setInfo(Object.fromEntries(INFO.map((t) => [t.campo, emp[t.campo] || ""])));
   }, [emp]);
-  const cargarHistorial = () => listarCambios().then((l) => setHistorial(l.filter((c) => c.emprendimiento_id === emp.id && c.tipo !== "cambio_plan"))).catch(() => {});
+  const cargarHistorial = () => listarCambios().then((l) => setHistorial(l.filter((c) => c.emprendimiento_id === emp.id && c.tipo !== "CAMBIO_PLAN"))).catch(() => {});
   useEffect(() => { cargarHistorial(); }, [emp.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function ejecutar(nombre, fn, exito) {
@@ -110,7 +106,7 @@ export default function MiEmprendimiento() {
     e.preventDefault();
     const cambiados = Object.fromEntries(Object.entries(info).filter(([k, v]) => v !== (emp[k] || "")));
     if (!Object.keys(cambiados).length) { setAviso({ tipo: "info", texto: "No modificaste ningún dato." }); return; }
-    ejecutar("info", () => proponerCambio({ emprendimiento_id: emp.id, tipo: "informacion_publica", datos_nuevos: cambiados }),
+    ejecutar("info", () => proponerCambio({ emprendimiento_id: emp.id, tipo: "INFORMACION_PUBLICA", datos_nuevos: cambiados }),
       "Propuesta enviada. BioTour la revisará; mientras tanto, tu ficha muestra los datos actuales.");
   };
 
@@ -118,7 +114,7 @@ export default function MiEmprendimiento() {
     e.preventDefault();
     const datos = Object.fromEntries(Object.entries(banco).filter(([, v]) => v.trim()));
     if (!Object.keys(datos).length) { setAviso({ tipo: "info", texto: "Completa al menos un dato bancario." }); return; }
-    if (await ejecutar("banco", () => proponerCambio({ emprendimiento_id: emp.id, tipo: "datos_bancarios", datos_nuevos: datos }),
+    if (await ejecutar("banco", () => proponerCambio({ emprendimiento_id: emp.id, tipo: "DATOS_BANCARIOS", datos_nuevos: datos }),
       "Datos bancarios enviados a revisión. Se guardan cifrados.")) setBanco({});
   };
 
@@ -276,9 +272,9 @@ export default function MiEmprendimiento() {
                 {historial.map((c) => (
                   <tr key={c.id}>
                     <td>{formatoFecha(c.creado_en)}</td>
-                    <td>{TIPO_CAMBIO[c.tipo] || c.tipo}</td>
+                    <td>{c.tipo_texto}</td>
                     <td className="small">{Object.keys(c.datos_nuevos).join(", ")}</td>
-                    <td>{ESTADO_CAMBIO[c.estado] || c.estado}{c.comentario_admin && <div className="small">{c.comentario_admin}</div>}</td>
+                    <td>{ICONO_CAMBIO[c.estado]} {c.estado_texto}{c.comentario_admin && <div className="small">{c.comentario_admin}</div>}</td>
                   </tr>
                 ))}
               </tbody>

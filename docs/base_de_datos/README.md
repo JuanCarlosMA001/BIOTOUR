@@ -7,21 +7,18 @@ desarrolla el menú principal y el panel de administrador** (INSTRUCCIONES, secc
 
 | Archivo | Para qué |
 |---|---|
-| `biotour_mysql.sql` | Esquema completo (30 tablas) para quien no use Django. Generado desde las migraciones. |
+| `biotour_mysql.sql` | Esquema completo (31 tablas) para quien no use Django. Generado desde las migraciones. |
 | `biotour_datos_iniciales.sql` | Planes y actividades iniciales. |
-| `backend/apps/comun/management/commands/crear_indices_mongo.py` | Colecciones MongoDB con validación JSON Schema e índices. |
 | `backend/apps/catalogo/management/commands/cargar_datos_demo.py` | Datos de demostración. |
 
-## 1. Por qué dos bases (relacional + no relacional)
+## 1. Una sola base relacional
 
-| Base | Datos | Motivo |
-|---|---|---|
-| **MySQL 8.4 / MariaDB** (`biotour`) | usuarios, emprendimientos, modalidades, adicionales, disponibilidad, reservas, evaluaciones, planes, suscripciones | Datos estructurados con integridad referencial, transacciones (evitar reservas solapadas) y montos exactos. |
-| **MongoDB** (`biotour`) | `solicitudes_cambio`, `notificaciones`, `registro_actividad`, `cache_google_places` | Documentos de forma variable (cada propuesta de cambio trae campos distintos), escritura frecuente solo-agregar (bitácora) y lectura por destinatario. |
-
-Relación entre ambas: **solo por identificadores numéricos** (`emprendimiento_id`,
-`emprendedor_id`, `destinatario_id` = `usuario.id`). Si MongoDB cae, la acción principal en
-MySQL no falla.
+Todo vive en **MySQL 8.4 / MariaDB** (`biotour`). La guía (3.1.2) pide *elegir* entre
+relacional y no relacional; elegimos relacional porque los datos centrales (reservas, pagos,
+disponibilidad) necesitan integridad referencial, transacciones (evitar reservas solapadas)
+y montos exactos. Los pocos datos de forma variable (lo que propone cada solicitud de cambio,
+el detalle de la bitácora) se guardan en columnas `JSON` de MySQL, así que no hace falta un
+segundo motor: un solo respaldo, una sola conexión y llaves foráneas reales en todas partes.
 
 ## 2. Diagrama entidad-relación (MySQL)
 
@@ -47,6 +44,10 @@ erDiagram
     plan ||--o{ suscripcion : ""
     suscripcion ||--o{ pago_suscripcion : "registra"
     emprendimiento ||--o| calendario_ics : "exporta a Google"
+    usuario ||--o{ solicitud_cambio : "propone (EMPRENDEDOR)"
+    emprendimiento ||--o{ solicitud_cambio : "afecta"
+    usuario ||--o{ notificacion : "recibe"
+    usuario |o--o{ registro_actividad : "realiza"
 ```
 
 ## 3. Tablas (resumen)
@@ -64,7 +65,9 @@ erDiagram
 | `evaluacion` | 1 por reserva (único), general 1..5 (CHECK), moderación | (emprendimiento, estado), (estado, creada_en) |
 | `plan`, `suscripcion`, `pago_suscripcion` | día de renovación 1..31 (CHECK) | `estado`, `proximo_vencimiento` |
 | `calendario_ics` | token secreto único (enlace para Google Calendar) | `token` único |
-| `conexion_google`, `evento_google` | [PODRÍA] token OAuth cifrado | |
+| `solicitud_cambio` | `tipo` y `estado` controlados; `datos_nuevos`/`datos_actuales` en JSON (los bancarios **cifrados**) | (estado, creado_en), (emprendedor, tipo, estado) |
+| `notificacion` | `destinatario_id` **o** `destinatario_rol = 'ADMIN'` (CHECK) | (destinatario, leida, creado_en), (destinatario_rol, leida, creado_en) |
+| `registro_actividad` | solo se agregan filas; **sin datos personales ni bancarios** en `detalle` | (accion, fecha), (entidad, entidad_id) |
 
 **Normalización (3FN)**: cada hecho se guarda una vez (comunas y categorías como listas
 controladas, actividades en tabla propia, compatibilidad en tabla puente). Las únicas
@@ -76,14 +79,13 @@ redundancias son **deliberadas y documentadas**:
   ordena sin calcular agregados en cada búsqueda (RNF-05: ≤ 3 s con 50 usuarios). Se
   recalculan por código (`Modalidad.save()` y `calificaciones.services.recalcular_emprendimiento`).
 
-## 4. MongoDB – colecciones (con `$jsonSchema`)
+## 4. Tablas de flujo con el panel de administrador
 
-| Colección | Campos clave | Quién escribe / quién lee |
+| Tabla | Campos clave | Quién escribe / quién lee |
 |---|---|---|
-| `solicitudes_cambio` | `emprendimiento_id`, `emprendedor_id`, `tipo` (fotografia, eliminar_fotografia, informacion_publica, datos_bancarios, emprendimiento_nuevo, cambio_plan), `datos_actuales`, `datos_nuevos`, `estado` (pendiente/aprobada/rechazada), `comentario_admin`, `revisado_por` | Emprendedor crea → **Admin aprueba/rechaza** |
-| `notificaciones` | `destinatario_id` **o** `destinatario_rol: "ADMIN"`, `tipo`, `titulo`, `mensaje`, `enlace`, `leida`, `creado_en` | Todos crean (vía `comun.notificaciones.notificar`); cada rol lee las suyas |
-| `registro_actividad` | `usuario_id`, `rol`, `accion` ("reserva.aceptada"...), `entidad`, `entidad_id`, `fecha` – **sin datos personales ni bancarios** | Todos agregan; Admin lee |
-| `cache_google_places` | `place_id` único, `rating`, `resenas` (máx. 5) | [PODRÍA] |
+| `solicitud_cambio` | `emprendedor_id`, `emprendimiento_id`, `modalidad_id`, `tipo` (`INFORMACION_PUBLICA`, `DATOS_BANCARIOS`, `FOTOGRAFIA`, `ELIMINAR_FOTOGRAFIA`, `CAMBIO_PLAN`), `datos_actuales`, `datos_nuevos`, `comentario_emprendedor`, `estado` (`PENDIENTE`/`APROBADA`/`RECHAZADA`), `comentario_admin`, `revisado_por_id`, `revisado_en` | Emprendedor crea → **Admin aprueba/rechaza** y aplica el cambio |
+| `notificacion` | `destinatario_id` **o** `destinatario_rol`, `tipo`, `titulo`, `mensaje`, `enlace`, `datos`, `leida`, `creado_en` | Todos crean (vía `comun.notificaciones.notificar`); cada usuario lee las suyas; el admin además las de `destinatario_rol = 'ADMIN'` |
+| `registro_actividad` | `usuario_id`, `rol`, `accion` ("reserva.aceptada"...), `entidad`, `entidad_id`, `detalle`, `ip`, `fecha` | Todos agregan; Admin lee |
 
 ## 5. Contrato con el equipo del menú principal y administrador
 
@@ -120,8 +122,8 @@ redundancias son **deliberadas y documentadas**:
 | `reserva`, `reserva_adicional` | **sí** (totales los calcula SIEMPRE el backend) | **solo lectura** |
 | `evaluacion` | viajero crea; prestador responde / pide revisión | moderar: `estado_moderacion`, `motivo_moderacion`, `moderada_por`, `moderada_en`, `respuesta_estado` – y luego llamar a `recalcular_emprendimiento` |
 | `plan`, `suscripcion`, `pago_suscripcion` | solo lectura (emprendedor ve su plan; "no renovar") | **sí** |
-| `solicitudes_cambio` (Mongo) | emprendedor crea | admin cambia `estado`, `comentario_admin`, `revisado_*` y aplica el cambio en MySQL |
-| `notificaciones` (Mongo) | crear para `destinatario_rol: "ADMIN"` (p. ej. `permanencia_bajo_minimo`) | crear para viajeros/emprendedores; marcar `leida` |
+| `solicitud_cambio` | emprendedor crea | admin cambia `estado`, `comentario_admin`, `revisado_*` y aplica el cambio |
+| `notificacion` | crear para `destinatario_rol: "ADMIN"` (p. ej. `permanencia_bajo_minimo`) | crear para viajeros/emprendedores; marcar `leida` |
 
 ### 5.3 Valores controlados (no inventar otros)
 
@@ -130,11 +132,12 @@ redundancias son **deliberadas y documentadas**:
 - `emprendimiento.comuna`: 33 claves (`SANTA_BARBARA`, `LOS_ANGELES`...) en `apps/comun/constantes.py`.
 - `reserva.estado`: `PENDIENTE`, `ACEPTADA`, `RECHAZADA`, `CANCELADA_VIAJERO`, `CANCELADA_PRESTADOR`. "Finalizada" = ACEPTADA con `fecha_fin` < hoy (no se guarda).
 - `evaluacion.estado_moderacion`: `PENDIENTE`, `PUBLICADA`, `RECHAZADA`.
+- `solicitud_cambio.tipo` y `.estado`: ver sección 4.
 
 ### 5.4 Redirección después del login (sección 3.3)
 
-`VIAJERO` → `/explorar` · `EMPRENDEDOR` → `/bienvenida-prestador` (primer ingreso) o
-`/emprendedor/solicitudes` · `ADMIN` → `/administracion`.
+`VIAJERO` → `/perfil` · `EMPRENDEDOR` → `/bienvenida-prestador` (primer ingreso) o
+`/emprendedor` · `ADMIN` → `/administracion`.
 
 ### 5.5 Consulta que el menú principal puede usar para el catálogo
 
@@ -154,8 +157,7 @@ de `perfil_emprendedor` en vistas públicas (T&C viajeros punto 5).
 
 ```bash
 cd backend && source .venv/bin/activate
-python manage.py migrate                 # crea las 30 tablas
-python manage.py crear_indices_mongo     # colecciones, validadores e índices de MongoDB
+python manage.py migrate                 # crea las 31 tablas
 python manage.py cargar_datos_demo       # o --borrar para recargar
 ```
 

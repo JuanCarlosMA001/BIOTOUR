@@ -1,19 +1,20 @@
 """Propuestas de cambio que BioTour aprueba (sección 8.1, decisión D-01).
 
-El panel de administrador (otro equipo) lee esta colección y aplica los cambios.
+El panel del administrador (otro equipo) lee la tabla `solicitud_cambio` y aplica los cambios.
 """
 import uuid
 from pathlib import Path
 
 from django.conf import settings
-from django.utils import timezone
 from PIL import Image, UnidentifiedImageError
 
 from apps.comun.actividad import registrar
 from apps.comun.cifrado import cifrar
-from apps.comun.mongo import get_db
 from apps.comun.notificaciones import notificar
 
+from .models import SolicitudCambio
+
+T = SolicitudCambio.Tipo
 CAMPOS_INFO = {"nombre", "descripcion", "categoria", "comuna", "sector", "direccion_exacta",
                "latitud", "longitud", "indicaciones_acceso", "accesible",
                "accesibilidad_detalle", "actividades"}
@@ -40,42 +41,42 @@ def _datos_actuales(emp, campos):
     return actuales
 
 
-def _insertar(doc, usuario, emp):
-    db = get_db()
-    # Una propuesta pendiente por tipo: la nueva reemplaza a la anterior (sección 8.1).
-    if doc["tipo"] in ("informacion_publica", "datos_bancarios"):
-        db.solicitudes_cambio.delete_many({"emprendimiento_id": emp.id, "tipo": doc["tipo"],
-                                           "estado": "pendiente"})
-    doc.update({"emprendimiento_id": emp.id, "emprendedor_id": usuario.id, "estado": "pendiente",
-                "comentario_admin": None, "creado_en": timezone.now(), "revisado_en": None,
-                "revisado_por": None})
-    doc_id = db.solicitudes_cambio.insert_one(doc).inserted_id
-    registrar(usuario, f"cambio.propuesto.{doc['tipo']}", "emprendimiento", emp.id)
+def crear(usuario, emp, tipo, datos_nuevos, datos_actuales=None, comentario="",
+          modalidad_id=None, unica=False):
+    """Crea la propuesta y avisa a BioTour. `unica`: reemplaza la pendiente del mismo tipo."""
+    if unica:
+        SolicitudCambio.objects.filter(emprendedor=usuario, tipo=tipo,
+                                       estado=SolicitudCambio.Estado.PENDIENTE,
+                                       emprendimiento=emp).delete()
+    s = SolicitudCambio.objects.create(
+        emprendedor=usuario, emprendimiento=emp, modalidad_id=modalidad_id, tipo=tipo,
+        datos_actuales=datos_actuales, datos_nuevos=datos_nuevos,
+        comentario_emprendedor=(comentario or "").strip()[:1000])
+    registrar(usuario, f"cambio.propuesto.{tipo.lower()}", "solicitud_cambio", s.id)
+    origen = emp.nombre if emp else usuario.nombre
     notificar("cambio_propuesto", "Nueva propuesta de cambio",
-              f"{emp.nombre} propone un cambio ({doc['tipo'].replace('_', ' ')}).",
-              destinatario_rol="ADMIN", enlace="/administracion/cambios",
-              datos={"solicitud_id": str(doc_id)})
-    return str(doc_id)
+              f"{origen} propone: {s.get_tipo_display().lower()}.", destinatario_rol="ADMIN",
+              enlace="/administracion/cambios", datos={"solicitud_id": s.id})
+    return s
 
 
 def proponer(usuario, emp, tipo, datos_nuevos, comentario=""):
-    if tipo == "informacion_publica":
+    tipo = (tipo or "").upper()
+    if tipo == T.INFORMACION_PUBLICA:
         permitidos = CAMPOS_INFO
-    elif tipo == "datos_bancarios":
+    elif tipo == T.DATOS_BANCARIOS:
         permitidos = CAMPOS_BANCO
     else:
         raise ErrorCambio({"tipo": ["Tipo de cambio no válido."]})
     datos = {k: v for k, v in (datos_nuevos or {}).items() if k in permitidos}
     if not datos:
         raise ErrorCambio({"datos_nuevos": ["No hay cambios que proponer."]})
-    if tipo == "datos_bancarios":
+    if tipo == T.DATOS_BANCARIOS:
         actuales = None  # nunca se copian datos bancarios en claro
         datos = {k: cifrar(str(v)) for k, v in datos.items()}
     else:
         actuales = _datos_actuales(emp, datos.keys())
-    return _insertar({"tipo": tipo, "modalidad_id": None, "datos_actuales": actuales,
-                      "datos_nuevos": datos, "comentario_emprendedor": comentario or ""},
-                     usuario, emp)
+    return crear(usuario, emp, tipo, datos, actuales, comentario, unica=True).id
 
 
 def proponer_foto(usuario, emp, archivo, texto_alternativo, modalidad_id=None):
@@ -100,38 +101,34 @@ def proponer_foto(usuario, emp, archivo, texto_alternativo, modalidad_id=None):
     with open(destino, "wb") as salida:
         for trozo in archivo.chunks():
             salida.write(trozo)
-    return _insertar({"tipo": "fotografia", "modalidad_id": int(modalidad_id) if modalidad_id
-                      else None, "datos_actuales": None,
-                      "datos_nuevos": {"archivo": relativa,
-                                       "texto_alternativo": texto_alternativo or emp.nombre},
-                      "comentario_emprendedor": ""}, usuario, emp)
+    return crear(usuario, emp, T.FOTOGRAFIA,
+                 {"archivo": relativa, "texto_alternativo": texto_alternativo or emp.nombre},
+                 modalidad_id=int(modalidad_id) if modalidad_id else None).id
 
 
 def proponer_eliminar_foto(usuario, emp, foto_id):
     if not emp.fotos.filter(pk=foto_id).exists():
         raise ErrorCambio({"foto_id": ["La foto no pertenece a tu emprendimiento."]})
-    return _insertar({"tipo": "eliminar_fotografia", "modalidad_id": None,
-                      "datos_actuales": {"foto_id": foto_id}, "datos_nuevos": {"foto_id": foto_id},
-                      "comentario_emprendedor": ""}, usuario, emp)
+    return crear(usuario, emp, T.ELIMINAR_FOTOGRAFIA, {"foto_id": foto_id},
+                 {"foto_id": foto_id}).id
 
 
 def listar(usuario):
-    docs = get_db().solicitudes_cambio.find({"emprendedor_id": usuario.id}).sort("creado_en", -1)
     resultado = []
-    for d in docs.limit(100):
-        nuevos = d.get("datos_nuevos") or {}
-        if d["tipo"] == "datos_bancarios":
+    for s in SolicitudCambio.objects.filter(emprendedor=usuario)[:100]:
+        nuevos = s.datos_nuevos or {}
+        if s.tipo == T.DATOS_BANCARIOS:
             nuevos = {k: "••••" for k in nuevos}  # nunca se devuelven al navegador
         resultado.append({
-            "id": str(d["_id"]), "emprendimiento_id": d.get("emprendimiento_id"),
-            "tipo": d["tipo"], "estado": d["estado"], "datos_nuevos": nuevos,
-            "datos_actuales": d.get("datos_actuales"),
-            "comentario_admin": d.get("comentario_admin"), "creado_en": d["creado_en"],
-            "revisado_en": d.get("revisado_en"),
+            "id": s.id, "emprendimiento_id": s.emprendimiento_id, "tipo": s.tipo,
+            "tipo_texto": s.get_tipo_display(), "estado": s.estado,
+            "estado_texto": s.get_estado_display(), "datos_nuevos": nuevos,
+            "datos_actuales": s.datos_actuales, "comentario_admin": s.comentario_admin,
+            "creado_en": s.creado_en, "revisado_en": s.revisado_en,
         })
     return resultado
 
 
 def pendientes(usuario):
-    return get_db().solicitudes_cambio.count_documents({"emprendedor_id": usuario.id,
-                                                        "estado": "pendiente"})
+    return SolicitudCambio.objects.filter(emprendedor=usuario,
+                                          estado=SolicitudCambio.Estado.PENDIENTE).count()

@@ -41,7 +41,7 @@ equipo).
 
 ## Paso 0 – Entorno local ✅
 
-Repositorio `BIOTOUR/` (Django 5.2 + DRF, React 19 + Vite, MariaDB/MySQL, MongoDB).
+Repositorio `BIOTOUR/` (Django 5.2 + DRF, React 19 + Vite, MariaDB/MySQL).
 
 ```bash
 cd BIOTOUR
@@ -49,18 +49,17 @@ cd BIOTOUR
 ./iniciar.sh          # http://localhost:5173 (React) – http://localhost:8000/api/docs/
 ```
 
-CT: `http://localhost:8000/api/v1/salud/` responde `"ok": true` para MySQL y MongoDB.
+CT: `http://localhost:8000/api/v1/salud/` responde `"ok": true` para MySQL.
 
 ## Paso 1 – Base de datos ✅
 
 Hecho en la rama `fase-1-base-datos`. Detalle y contrato con el otro equipo en
 [`docs/base_de_datos/README.md`](base_de_datos/README.md).
 
-- 30 tablas MySQL (usuario, perfil_emprendedor, emprendimiento, modalidad,
+- 31 tablas MySQL en una sola base (usuario, perfil_emprendedor, emprendimiento, modalidad,
   servicio_adicional, foto, actividad, disponibilidad, reserva, reserva_adicional,
-  evaluacion, plan, suscripcion, pago_suscripcion, calendario_ics...).
-- 4 colecciones MongoDB con validación (`solicitudes_cambio`, `notificaciones`,
-  `registro_actividad`, `cache_google_places`).
+  evaluacion, plan, suscripcion, pago_suscripcion, calendario_ics, solicitud_cambio,
+  notificacion, registro_actividad...).
 - Reglas de negocio probadas: total con adicionales (CP-10), devolución por política
   (CP-24, CP-25), redondeo y permanencia (CP-30 a CP-32), UNIQUE de disponibilidad, cifrado
   de datos bancarios. `pytest` → 24 pruebas en verde, 94 % de cobertura.
@@ -178,7 +177,7 @@ CT: CP-08.
    Finalizada). Botones según estado.
 3. `/mis-reservas/:id`: detalle; si está ACEPTADA, dirección, mapa, contacto y datos
    bancarios con aviso "Verifica los datos antes de transferir".
-4. Notificación `nueva_solicitud` al emprendedor (MongoDB).
+4. Notificación `nueva_solicitud` al emprendedor (tabla `notificacion`).
 
 CT: CP-03 (parte viajero), CP-09 (validaciones por campo), CP-22 (otro viajero → 404).
 

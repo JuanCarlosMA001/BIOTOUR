@@ -99,17 +99,13 @@ class ResumenView(_Base):
         pendientes = reservas.filter(estado="PENDIENTE")
         limite = timezone.now() - timedelta(hours=HORAS_ALERTA)
         suscripcion = planes.suscripcion_de(request.user)
-        try:
-            cambios_pendientes = cambios.pendientes(request.user)
-        except Exception:  # noqa: BLE001 – MongoDB no disponible
-            cambios_pendientes = None
         return Response({
             "pendientes": pendientes.count(),
             "pendientes_atrasadas": pendientes.filter(creada_en__lt=limite).count(),
             "proximas": [solicitud_json(r) for r in reservas.filter(
                 estado="ACEPTADA", fecha_fin__gte=hoy).order_by("fecha_inicio")[:5]],
             "reembolsos_pendientes": reservas.filter(estado_reembolso="PENDIENTE").count(),
-            "cambios_pendientes": cambios_pendientes,
+            "cambios_pendientes": cambios.pendientes(request.user),
             "emprendimientos": [{
                 "id": e.id, "nombre": e.nombre, "estado": e.estado,
                 "estado_nombre": e.get_estado_display(),
