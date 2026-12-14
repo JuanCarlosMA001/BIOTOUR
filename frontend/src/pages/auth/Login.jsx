@@ -54,7 +54,11 @@ export default function Login() {
     <main className="container py-5 bt-login" style={{ maxWidth: 460 }}>
       <h1 className="mb-1">Iniciar sesión</h1>
       {desde ? (
-        <div className="alert bt-aviso" role="status">Para reservar, inicia sesión con tu cuenta de viajero.</div>
+        <div className="alert bt-aviso" role="status">
+          {desde.startsWith("/emprendedor")
+            ? "Inicia sesión para entrar a tu Espacio Emprendedor."
+            : "Para reservar, inicia sesión con tu cuenta de viajero."}
+        </div>
       ) : (
         <p className="text-body-secondary">Viajeros, emprendedores y equipo BioTour.</p>
       )}

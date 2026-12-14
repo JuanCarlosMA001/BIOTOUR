@@ -3,6 +3,7 @@ import { NavLink, Outlet, useLocation } from "react-router";
 import Alerta from "../../components/comunes/Alerta";
 import Cargando from "../../components/comunes/Cargando";
 import MensajeVacio from "../../components/comunes/MensajeVacio";
+import BarraTutoriales from "../../components/emprendedor/tutoriales/BarraTutoriales";
 import { misEmprendimientos } from "../../services/emprendedorService";
 import { mensajeError } from "../../utils/formato";
 import Icono from "../../components/comunes/Icono";
@@ -78,6 +79,7 @@ export default function LayoutEmprendedor() {
           )}
         </main>
       </div>
+      <div className="row"><div className="col-12 p-0"><BarraTutoriales /></div></div>
     </div>
   );
 }

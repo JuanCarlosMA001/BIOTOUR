@@ -251,7 +251,7 @@ export default function MiEmprendimiento() {
         </form>
       </Seccion>
 
-      <Seccion id="t-banco" titulo="Datos bancarios" nota="Se muestran al viajero solo cuando aceptas su reserva. Por seguridad no se muestran aquí; los cambios los aprueba BioTour y se guardan cifrados.">
+      <Seccion id="t-banco" titulo="Datos bancarios" nota="Se muestran al viajero solo cuando apruebas su reserva. Por seguridad no se muestran aquí; los cambios los aprueba BioTour y se guardan cifrados.">
         <form onSubmit={proponerBanco} className="row g-3" noValidate autoComplete="off">
           {BANCO.map((b) => (
             <div className="col-md-4" key={b.campo}>
@@ -293,7 +293,7 @@ export default function MiEmprendimiento() {
           setConfirmarPausa(false);
         }}>
         {pausado ? "Volverás a aparecer en las búsquedas y podrás recibir solicitudes."
-          : "Dejarás de aparecer en las búsquedas y no recibirás solicitudes nuevas. Tus reservas aceptadas se mantienen."}
+          : "Dejarás de aparecer en las búsquedas y no recibirás solicitudes nuevas. Tus reservas aprobadas se mantienen."}
       </ModalConfirmacion>
       <ModalConfirmacion abierto={!!eliminarFoto} titulo="¿Quitar esta foto?" textoConfirmar="Solicitar quitarla" peligro
         ocupado={ocupado === "quitar"} onCancelar={() => setEliminarFoto(null)}

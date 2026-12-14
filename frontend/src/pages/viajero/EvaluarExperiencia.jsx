@@ -49,7 +49,7 @@ export default function EvaluarExperiencia() {
     return (
       <main className="container py-5" style={{ maxWidth: 640 }}>
         <Alerta tipo="warning">
-          {r.evaluada ? "Ya evaluaste esta reserva." : "Puedes evaluar una reserva aceptada una vez finalizada, dentro de los 30 días siguientes."}
+          {r.evaluada ? "Ya evaluaste esta reserva." : "Puedes evaluar una reserva aprobada una vez finalizada, dentro de los 30 días siguientes."}
         </Alerta>
         <Link to="/mis-reservas">Volver a mis reservas</Link>
       </main>

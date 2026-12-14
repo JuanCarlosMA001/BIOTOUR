@@ -16,7 +16,7 @@ from apps.comun.constantes import PoliticaCancelacion
 class Reserva(models.Model):
     class Estado(models.TextChoices):
         PENDIENTE = "PENDIENTE", "Pendiente de respuesta"
-        ACEPTADA = "ACEPTADA", "Aceptada"
+        ACEPTADA = "ACEPTADA", "Aprobada"
         RECHAZADA = "RECHAZADA", "Rechazada"
         CANCELADA_VIAJERO = "CANCELADA_VIAJERO", "Cancelada por el viajero"
         CANCELADA_PRESTADOR = "CANCELADA_PRESTADOR", "Cancelada por el emprendedor"

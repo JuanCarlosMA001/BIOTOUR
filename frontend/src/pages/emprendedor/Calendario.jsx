@@ -88,7 +88,7 @@ export default function Calendario() {
   return (
     <>
       <h1>Calendario</h1>
-      <p>Marca los días que <strong>no</strong> puedes recibir viajeros. Los días reservados se marcan solos al aceptar una solicitud.</p>
+      <p>Marca los días que <strong>no</strong> puedes recibir viajeros. Los días reservados se marcan solos al aprobar una solicitud.</p>
       <div className="d-flex flex-wrap gap-3 align-items-end mb-3">
         <div>
           <label htmlFor="cal-modalidad" className="form-label mb-1">Modalidad</label>

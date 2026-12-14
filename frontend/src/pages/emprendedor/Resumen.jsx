@@ -5,7 +5,7 @@ import Cargando from "../../components/comunes/Cargando";
 import Calificacion from "../../components/viajero/Calificacion";
 import useAuth from "../../hooks/useAuth";
 import { resumen } from "../../services/emprendedorService";
-import { formatoFecha, formatoRango, mensajeError } from "../../utils/formato";
+import { formatoFecha, mensajeError } from "../../utils/formato";
 
 function Indicador({ valor, texto, a, alerta }) {
   return (
@@ -41,29 +41,13 @@ export default function Resumen() {
       )}
 
       <div className="row g-3 mb-4">
-        <div className="col-6 col-lg-3"><Indicador valor={datos.pendientes} texto="Solicitudes por responder" a="/emprendedor/solicitudes" alerta={datos.pendientes > 0} /></div>
-        <div className="col-6 col-lg-3"><Indicador valor={datos.proximas.length} texto="Próximas reservas" a="/emprendedor/solicitudes?vista=proximas" /></div>
-        <div className="col-6 col-lg-3"><Indicador valor={datos.reembolsos_pendientes} texto="Reembolsos pendientes" a="/emprendedor/solicitudes?vista=reembolsos" alerta={datos.reembolsos_pendientes > 0} /></div>
-        <div className="col-6 col-lg-3"><Indicador valor={datos.cambios_pendientes} texto="Cambios en revisión" a="/emprendedor/emprendimiento" /></div>
+        <div className="col-sm-6 col-lg-4"><Indicador valor={datos.pendientes} texto="Solicitudes por aprobar" a="/emprendedor/solicitudes" alerta={datos.pendientes > 0} /></div>
+        <div className="col-sm-6 col-lg-4"><Indicador valor={datos.reembolsos_pendientes} texto="Solicitudes de cancelación" a="/emprendedor/solicitudes?vista=cancelaciones" alerta={datos.reembolsos_pendientes > 0} /></div>
+        <div className="col-sm-6 col-lg-4"><Indicador valor={datos.cambios_pendientes} texto="Cambios en revisión" a="/emprendedor/emprendimiento" /></div>
       </div>
 
       <div className="row g-4">
-        <section className="col-lg-7" aria-labelledby="t-proximas">
-          <h2 id="t-proximas" className="h4">Próximas reservas</h2>
-          {datos.proximas.length === 0 ? (
-            <p className="text-body-secondary">No tienes reservas aceptadas próximas.</p>
-          ) : (
-            <ul className="list-group">
-              {datos.proximas.map((r) => (
-                <li key={r.id} className="list-group-item d-flex justify-content-between flex-wrap gap-2">
-                  <span><strong>{formatoRango(r.fecha_inicio, r.fecha_fin)}</strong> · {r.modalidad.nombre} · {r.viajero.nombre}</span>
-                  <Link to={`/emprendedor/solicitudes/${r.id}`}>{r.codigo}</Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-        <section className="col-lg-5" aria-labelledby="t-estado">
+        <section className="col-lg-8" aria-labelledby="t-estado">
           <h2 id="t-estado" className="h4">Tu estado en BioTour</h2>
           {datos.emprendimientos.map((e) => (
             <div key={e.id} className="card mb-2">

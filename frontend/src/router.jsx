@@ -14,6 +14,7 @@ import MiPlan from "./pages/emprendedor/MiPlan";
 import Modalidades from "./pages/emprendedor/Modalidades";
 import Resumen from "./pages/emprendedor/Resumen";
 import Solicitudes from "./pages/emprendedor/Solicitudes";
+import Voucher from "./pages/emprendedor/Voucher";
 import AccesoDenegado from "./pages/publico/AccesoDenegado";
 import Explorar from "./pages/publico/Explorar";
 import FichaEmprendimiento from "./pages/publico/FichaEmprendimiento";
@@ -77,6 +78,7 @@ export default function Rutas() {
           <Route index element={<Resumen />} />
           <Route path="solicitudes" element={<Solicitudes />} />
           <Route path="solicitudes/:id" element={<DetalleSolicitud />} />
+          <Route path="solicitudes/:id/voucher" element={<Voucher />} />
           <Route path="calendario" element={<Calendario />} />
           <Route path="emprendimiento" element={<MiEmprendimiento />} />
           <Route path="modalidades" element={<Modalidades />} />

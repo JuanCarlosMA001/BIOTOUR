@@ -1,7 +1,7 @@
 /** Estados de reserva: color + texto (nunca solo color; sección 10.2). */
 export const ESTADOS_RESERVA = {
   PENDIENTE: { texto: "Pendiente de respuesta", clase: "bt-estado-pendiente", icono: "hourglass-split" },
-  ACEPTADA: { texto: "Aceptada", clase: "bt-estado-aceptada", icono: "check-circle" },
+  ACEPTADA: { texto: "Aprobada", clase: "bt-estado-aceptada", icono: "check-circle" },
   RECHAZADA: { texto: "Rechazada", clase: "bt-estado-rechazada", icono: "x-circle" },
   CANCELADA_VIAJERO: { texto: "Cancelada por ti", clase: "bt-estado-cancelada", icono: "slash-circle" },
   CANCELADA_PRESTADOR: { texto: "Cancelada por el emprendedor", clase: "bt-estado-cancelada", icono: "slash-circle" },

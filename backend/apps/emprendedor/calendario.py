@@ -57,7 +57,7 @@ def bloquear(modalidad, fechas, usuario):
         existentes = {d.fecha: d for d in Disponibilidad.objects.select_for_update().filter(
             modalidad=modalidad, fecha__in=fechas)}
         if any(d.estado == "RESERVADA" for d in existentes.values()):
-            raise Conflicto("No puedes bloquear un día con una reserva aceptada (CP-08).")
+            raise Conflicto("No puedes bloquear un día con una reserva aprobada (CP-08).")
         nuevas = [f for f in set(fechas) if f not in existentes]
         try:
             Disponibilidad.objects.bulk_create([

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import ModalConfirmacion from "../comunes/ModalConfirmacion";
 import * as srv from "../../services/emprendedorService";
-import { formatoRango, mensajeError } from "../../utils/formato";
+import { formatoCLP, formatoRango, mensajeError } from "../../utils/formato";
 
 const MOTIVOS_RECHAZO = [
   "Las fechas ya no están disponibles.",
@@ -10,7 +10,7 @@ const MOTIVOS_RECHAZO = [
 ];
 
 /**
- * Modales de aceptar / rechazar / cancelar / pago / reembolso.
+ * Modales de aprobar / rechazar / cancelar / pago / reembolso.
  * Devuelve {abrir(tipo, reserva), modal, mensaje, error}.
  */
 export default function useAccionesReserva(alTerminar) {
@@ -36,18 +36,18 @@ export default function useAccionesReserva(alTerminar) {
     setOcupado(true);
     try {
       let r;
-      if (tipo === "aceptar") r = await srv.aceptar(reserva.id);
+      if (tipo === "aprobar") r = await srv.aceptar(reserva.id);
       if (tipo === "rechazar") r = await srv.rechazar(reserva.id, motivo);
       if (tipo === "cancelar") r = await srv.cancelarReserva(reserva.id, motivo);
       if (tipo === "pago") r = await srv.pagoRecibido(reserva.id);
       if (tipo === "reembolso") r = await srv.reembolsoRealizado(reserva.id);
       const textos = {
-        aceptar: `Reserva ${reserva.codigo} aceptada. El viajero ya puede ver tus datos de contacto y transferencia.`
+        aprobar: `Reserva ${reserva.codigo} aprobada. El viajero ya puede ver tus datos de contacto y transferencia.`
           + (r.rechazadas_automaticamente ? ` Se rechazaron automáticamente ${r.rechazadas_automaticamente} solicitud(es) que se cruzaban.` : ""),
         rechazar: `Solicitud ${reserva.codigo} rechazada.`,
         cancelar: `Reserva ${reserva.codigo} cancelada. Debes devolver el 100 % de lo pagado.`,
         pago: `Pago de ${reserva.codigo} registrado.`,
-        reembolso: `Reembolso de ${reserva.codigo} marcado como realizado.`,
+        reembolso: `Devolución de ${reserva.codigo} confirmada. La solicitud de cancelación quedó resuelta.`,
       };
       setMensaje(textos[tipo]);
       setAccion(null);
@@ -67,7 +67,7 @@ export default function useAccionesReserva(alTerminar) {
         {formatoRango(reserva.fecha_inicio, reserva.fecha_fin)}</p>
     );
     const config = {
-      aceptar: { titulo: "¿Aceptar esta solicitud?", boton: "Aceptar solicitud", cuerpo: (
+      aprobar: { titulo: "¿Aprobar esta solicitud?", boton: "Aprobar solicitud", cuerpo: (
         <>{resumen}<p className="small mb-0">Esos días quedarán reservados y se rechazarán automáticamente las otras
           solicitudes pendientes que se crucen. El viajero verá tu dirección, contacto y datos bancarios.</p></>) },
       rechazar: { titulo: "Rechazar solicitud", boton: "Rechazar", peligro: true, cuerpo: (
@@ -82,7 +82,7 @@ export default function useAccionesReserva(alTerminar) {
           <textarea id="motivo-accion" className="form-control" rows={3} maxLength={500} value={motivo}
             onChange={(e) => setMotivo(e.target.value)} aria-invalid={!!error} />
         </>) },
-      cancelar: { titulo: "Cancelar reserva aceptada", boton: "Cancelar reserva", peligro: true, cuerpo: (
+      cancelar: { titulo: "Cancelar reserva aprobada", boton: "Cancelar reserva", peligro: true, cuerpo: (
         <>{resumen}
           <div className="alert alert-warning small">Al cancelar tú, el viajero tiene derecho al <strong>100 % de devolución</strong>{" "}
             y BioTour será notificado. Las cancelaciones frecuentes afectan tu permanencia.</div>
@@ -92,8 +92,10 @@ export default function useAccionesReserva(alTerminar) {
         </>) },
       pago: { titulo: "¿Recibiste la transferencia?", boton: "Sí, la recibí", cuerpo: (
         <>{resumen}<p className="small mb-0">Es solo un registro para ti: BioTour no recibe ni valida pagos.</p></>) },
-      reembolso: { titulo: "¿Ya devolviste el dinero?", boton: "Sí, reembolso realizado", cuerpo: (
-        <>{resumen}<p className="small mb-0">Corresponde devolver el {reserva.porcentaje_devolucion} % de lo pagado por transferencia.</p></>) },
+      reembolso: { titulo: "¿Ya devolviste el dinero al viajero?", boton: "Sí, confirmar devolución", cuerpo: (
+        <>{resumen}<p className="small mb-0">Según la política, corresponde devolver el {reserva.porcentaje_devolucion} % de lo
+          pagado{reserva.monto_devolucion != null ? ` (${formatoCLP(reserva.monto_devolucion)} sobre el total de la reserva)` : ""} por
+          transferencia. Confírmalo solo cuando la transferencia esté hecha.</p></>) },
     }[tipo];
     modal = (
       <ModalConfirmacion abierto titulo={config.titulo} textoConfirmar={config.boton} peligro={config.peligro}

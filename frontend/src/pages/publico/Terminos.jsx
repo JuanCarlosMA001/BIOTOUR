@@ -10,7 +10,7 @@ export default function Terminos({ tipo }) {
         <h1>Política de privacidad</h1>
         <p className="small text-body-secondary">Versión 1.0 · Borrador sujeto a revisión jurídica.</p>
         <p>BioTour recopila solo los datos necesarios para gestionar reservas: nombre, correo, contraseña (guardada cifrada), teléfono opcional y la declaración de mayoría de edad.</p>
-        <p>La ubicación exacta, el contacto y los datos bancarios del emprendedor se comparten con el viajero únicamente cuando su reserva es aceptada. El emprendedor solo ve el nombre y correo de los viajeros de sus propias reservas y debe usarlos exclusivamente para esa reserva.</p>
+        <p>La ubicación exacta, el contacto y los datos bancarios del emprendedor se comparten con el viajero únicamente cuando su reserva es aprobada. El emprendedor solo ve el nombre y correo de los viajeros de sus propias reservas y debe usarlos exclusivamente para esa reserva.</p>
         <p>Puedes solicitar el cierre de tu cuenta: tus datos se anonimizan, conservando solo lo necesario de reservas ya realizadas.</p>
       </main>
     );

@@ -62,9 +62,14 @@ export default function DetalleSolicitud() {
         </div>
         <div className="col-lg-5">
           <div className="card"><div className="card-body d-grid gap-2">
-            <p className="mb-1"><strong>Contacto:</strong> {s.viajero.correo || "se mostrará al aceptar la solicitud"}</p>
+            <p className="mb-1"><strong>Contacto:</strong> {s.viajero.correo || "se mostrará al aprobar la solicitud"}</p>
             <p className="mb-1 small">Política aplicada: {s.politica_cancelacion}</p>
-            {s.estado_reembolso !== "NO_APLICA" && <p className="mb-1 small">Reembolso: {s.estado_reembolso_texto} ({s.porcentaje_devolucion} %)</p>}
+            {s.estado_reembolso !== "NO_APLICA" && (
+              <p className="mb-1 small">
+                Devolución por cancelación: {s.estado_reembolso_texto} · {s.porcentaje_devolucion} %
+                {s.monto_devolucion != null && <> ({formatoCLP(s.monto_devolucion)})</>}
+              </p>
+            )}
             <BotonesReserva s={s} abrir={abrir} />
           </div></div>
         </div>

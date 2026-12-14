@@ -98,7 +98,7 @@ export default function DetalleReserva() {
               )}
             </section>
           ) : r.estado === "PENDIENTE" && (
-            <div className="alert bt-aviso">La ubicación exacta y los datos de contacto se mostrarán cuando el emprendedor acepte tu solicitud.</div>
+            <div className="alert bt-aviso">La ubicación exacta y los datos de contacto se mostrarán cuando el emprendedor apruebe tu solicitud.</div>
           )}
 
           <section className="card card-body mb-3">

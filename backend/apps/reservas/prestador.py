@@ -30,7 +30,7 @@ def aceptar(reserva_id, emprendedor):
         if r.estado != "PENDIENTE":
             raise Conflicto("Esta solicitud ya fue respondida o cancelada.")
         if emp.estado != "PUBLICADO":
-            raise Conflicto("Tu emprendimiento no está publicado: no puede aceptar solicitudes.")
+            raise Conflicto("Tu emprendimiento no está publicado: no puede aprobar solicitudes.")
         if r.fecha_inicio < timezone.localdate():
             raise Conflicto("La fecha de inicio ya pasó; rechaza esta solicitud.")
         dias = dias_ocupados(emp.tipo, r.fecha_inicio, r.fecha_fin)
@@ -57,7 +57,7 @@ def aceptar(reserva_id, emprendedor):
 
         def avisar():
             registrar(emprendedor, "reserva.aceptada", "reserva", r.id, {"codigo": r.codigo})
-            notificar("solicitud_aceptada", "¡Tu reserva fue aceptada!",
+            notificar("solicitud_aceptada", "¡Tu reserva fue aprobada!",
                       f"{r.codigo} · {emp.nombre}. Ya puedes ver la dirección y los datos para "
                       "la transferencia.", destinatario_id=r.viajero_id,
                       enlace=f"/mis-reservas/{r.id}")
@@ -93,7 +93,7 @@ def cancelar_por_prestador(reserva_id, emprendedor, motivo):
     with transaction.atomic():
         r = _bloquear(reserva_id, emprendedor)
         if r.estado != "ACEPTADA":
-            raise Conflicto("Solo se pueden cancelar reservas aceptadas.")
+            raise Conflicto("Solo se pueden cancelar reservas aprobadas.")
         if timezone.now() >= inicio_programado(r.fecha_inicio, r.hora_inicio_servicio):
             raise Conflicto("La reserva ya comenzó; no se puede cancelar.")
         r.estado, r.cancelada_en = "CANCELADA_PRESTADOR", timezone.now()
@@ -118,7 +118,7 @@ def marcar_pago_recibido(reserva_id, emprendedor):
     with transaction.atomic():
         r = _bloquear(reserva_id, emprendedor)
         if r.estado != "ACEPTADA":
-            raise Conflicto("Solo en reservas aceptadas.")
+            raise Conflicto("Solo en reservas aprobadas.")
         r.pago_recibido, r.pago_recibido_en = True, timezone.now()
         r.save(update_fields=["pago_recibido", "pago_recibido_en", "actualizada_en"])
     registrar(emprendedor, "reserva.pago_recibido", "reserva", r.id)

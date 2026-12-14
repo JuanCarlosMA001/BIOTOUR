@@ -158,7 +158,7 @@ def simular_cancelacion(reserva, momento=None):
     momento = momento or timezone.now()
     if reserva.estado == "PENDIENTE":
         return {"puede_cancelar": True, "porcentaje_devolucion": None,
-                "mensaje": "Tu solicitud aún no fue aceptada: puedes cancelarla sin costo."}
+                "mensaje": "Tu solicitud aún no fue aprobada: puedes cancelarla sin costo."}
     if reserva.estado != "ACEPTADA":
         return {"puede_cancelar": False, "porcentaje_devolucion": None,
                 "mensaje": "Esta reserva ya no se puede cancelar."}

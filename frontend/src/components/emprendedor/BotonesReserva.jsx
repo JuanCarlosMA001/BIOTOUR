@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import Icono from "../comunes/Icono";
 
 export default function BotonesReserva({ s, abrir }) {
@@ -5,7 +6,7 @@ export default function BotonesReserva({ s, abrir }) {
     <>
       {s.estado === "PENDIENTE" && (
         <>
-          <button type="button" className="btn btn-primary" onClick={() => abrir("aceptar", s)}>Aceptar</button>
+          <button type="button" className="btn btn-primary" onClick={() => abrir("aprobar", s)}><Icono nombre="check-lg" className="me-1" />Aprobar</button>
           <button type="button" className="btn btn-outline-danger" onClick={() => abrir("rechazar", s)}>Rechazar</button>
         </>
       )}
@@ -16,8 +17,13 @@ export default function BotonesReserva({ s, abrir }) {
       {s.puede_cancelar && (
         <button type="button" className="btn btn-link text-danger btn-sm" onClick={() => abrir("cancelar", s)}>Cancelar reserva</button>
       )}
+      {(s.estado === "ACEPTADA" || s.estado === "FINALIZADA") && (
+        <Link to={`/emprendedor/solicitudes/${s.id}/voucher`} className="btn btn-outline-primary">
+          <Icono nombre="ticket-perforated" className="me-1" />Ver voucher
+        </Link>
+      )}
       {s.estado_reembolso === "PENDIENTE" && (
-        <button type="button" className="btn btn-accion" onClick={() => abrir("reembolso", s)}>Marcar reembolso realizado</button>
+        <button type="button" className="btn btn-accion" onClick={() => abrir("reembolso", s)}>Confirmar devolución</button>
       )}
     </>
   );

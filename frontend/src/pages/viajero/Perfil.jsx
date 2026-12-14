@@ -107,7 +107,7 @@ export default function Perfil() {
                   <dt>Correo</dt><dd>{usuario.email}</dd>
                   <dt>Teléfono</dt><dd>{usuario.telefono || <span className="text-body-secondary">Sin registrar</span>}</dd>
                 </dl>
-                <p className="small text-body-secondary">El emprendedor verá tu nombre y, cuando acepte tu reserva, tu correo para coordinar.</p>
+                <p className="small text-body-secondary">El emprendedor verá tu nombre y, cuando apruebe tu reserva, tu correo para coordinar.</p>
                 <button type="button" className="btn btn-outline-primary" onClick={() => setEditando(true)}>Editar mis datos</button>
               </>
             ) : (

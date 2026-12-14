@@ -82,6 +82,10 @@ def solicitud_json(r):
         "estado_texto": "Finalizada" if finalizada else r.get_estado_display(),
         "motivo_rechazo": r.motivo_rechazo, "motivo_cancelacion": r.motivo_cancelacion,
         "porcentaje_devolucion": r.porcentaje_devolucion,
+        # Monto estimado a devolver: % de la política sobre el total de la reserva.
+        "monto_devolucion": (round(r.total_estimado * r.porcentaje_devolucion / 100)
+                             if r.porcentaje_devolucion is not None else None),
+        "cancelada_en": r.cancelada_en,
         "estado_reembolso": r.estado_reembolso,
         "estado_reembolso_texto": r.get_estado_reembolso_display(),
         "pago_recibido": r.pago_recibido, "creada_en": r.creada_en,

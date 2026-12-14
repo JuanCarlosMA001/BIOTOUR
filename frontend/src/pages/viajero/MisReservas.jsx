@@ -9,7 +9,7 @@ import { formatoCLP, formatoRango, mensajeError } from "../../utils/formato";
 import Icono from "../../components/comunes/Icono";
 
 const FILTROS = [
-  ["", "Todas"], ["PENDIENTE", "Pendientes"], ["ACEPTADA", "Aceptadas"], ["FINALIZADA", "Finalizadas"],
+  ["", "Todas"], ["PENDIENTE", "Pendientes"], ["ACEPTADA", "Aprobadas"], ["FINALIZADA", "Finalizadas"],
   ["RECHAZADA", "Rechazadas"], ["CANCELADA_VIAJERO", "Canceladas"],
 ];
 

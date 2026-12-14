@@ -21,7 +21,7 @@ export default function TarjetaSolicitud({ s, children }) {
             </span>
           )}
           {s.estado_reembolso === "PENDIENTE" && (
-            <span className="bt-badge bt-estado-pendiente ms-2">Reembolso pendiente ({s.porcentaje_devolucion} %)</span>
+            <span className="bt-badge bt-estado-pendiente ms-2">Cancelación por resolver: devolver {s.porcentaje_devolucion} %</span>
           )}
         </div>
         <div className="d-flex flex-column gap-2 align-items-stretch justify-content-center">{children}</div>

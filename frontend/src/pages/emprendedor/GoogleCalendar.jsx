@@ -46,7 +46,7 @@ export default function GoogleCalendar() {
   return (
     <>
       <h1>Conectar con Google Calendar</h1>
-      <p>Ve tus reservas aceptadas y días bloqueados de <strong>{emp.nombre}</strong> en tu Google Calendar, junto a tus otros compromisos.</p>
+      <p>Ve tus reservas aprobadas y días bloqueados de <strong>{emp.nombre}</strong> en tu Google Calendar, junto a tus otros compromisos.</p>
       <div aria-live="polite"><Alerta tipo="success">{aviso}</Alerta></div>
       <section className="card mb-4" aria-labelledby="t-enlace">
         <div className="card-body">
