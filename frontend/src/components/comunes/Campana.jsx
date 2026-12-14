@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { marcarLeida, marcarTodas, notificaciones } from "../../services/notificacionesService";
 import { formatoFecha } from "../../utils/formato";
+import Icono from "./Icono";
 
 const INTERVALO_MS = 60000;
 
@@ -46,7 +47,7 @@ export default function Campana() {
     <div className="bt-campana position-relative" ref={ref} onKeyDown={(e) => e.key === "Escape" && setAbierta(false)}>
       <button type="button" className="btn btn-sm btn-outline-light position-relative" aria-expanded={abierta}
         aria-label={n ? `Notificaciones: ${n} sin leer` : "Notificaciones"} onClick={() => setAbierta(!abierta)}>
-        <span aria-hidden="true">🔔</span>
+        <Icono nombre="bell" />
         {n > 0 && <span className="bt-campana-contador" aria-hidden="true">{n > 9 ? "9+" : n}</span>}
       </button>
       {abierta && (

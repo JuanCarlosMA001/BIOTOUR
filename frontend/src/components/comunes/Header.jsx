@@ -3,6 +3,7 @@ import { Link, NavLink, useNavigate } from "react-router";
 import logo from "../../assets/imagenes/logo-biotour.jpg";
 import useAuth from "../../hooks/useAuth";
 import Campana from "./Campana";
+import Icono from "./Icono";
 
 const claseLink = ({ isActive }) => `nav-link px-2 ${isActive ? "activo" : ""}`;
 
@@ -47,7 +48,7 @@ export default function Header() {
                 <li className="nav-item"><Campana /></li>
                 <li className="nav-item">
                   <NavLink to={usuario.rol === "VIAJERO" ? "/perfil" : "/cuenta"} end className={claseLink} onClick={cerrarMenu}>
-                    <span aria-hidden="true">👤</span> {usuario.nombre.split(" ")[0]}
+                    <Icono nombre="person-circle" className="me-1" />{usuario.nombre.split(" ")[0]}
                   </NavLink>
                 </li>
                 <li className="nav-item">

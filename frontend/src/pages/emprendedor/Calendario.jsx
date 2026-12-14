@@ -7,6 +7,7 @@ import Cargando from "../../components/comunes/Cargando";
 import usePanel from "../../hooks/usePanel";
 import { bloquear, calendarioMes, habilitar } from "../../services/emprendedorService";
 import { mensajeError } from "../../utils/formato";
+import Icono from "../../components/comunes/Icono";
 
 const SEMANA = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
 const LEYENDA = {
@@ -125,7 +126,7 @@ export default function Calendario() {
                 className={`bt-dia ${LEYENDA[d.estado].clase} ${sel ? "seleccionado" : ""} ${d.pasado ? "pasado" : ""}`}
                 onClick={() => alternar(d)}>
                 <span className="numero">{Number(d.fecha.slice(8))}</span>
-                {d.estado === "BLOQUEADA" && <span className="etiqueta" aria-hidden="true">✖</span>}
+                {d.estado === "BLOQUEADA" && <span className="etiqueta" aria-hidden="true"><Icono nombre="x-lg" /></span>}
                 {pend}
               </button>
             );
@@ -134,7 +135,7 @@ export default function Calendario() {
       )}
       <ul className="list-inline small mt-2" aria-label="Leyenda">
         <li className="list-inline-item"><span className="bt-muestra libre" /> Disponible</li>
-        <li className="list-inline-item"><span className="bt-muestra bloqueada" /> ✖ Bloqueado por ti</li>
+        <li className="list-inline-item"><span className="bt-muestra bloqueada" /> <Icono nombre="x-lg" /> Bloqueado por ti</li>
         <li className="list-inline-item"><span className="bt-muestra reservada" /> Reservado (código)</li>
         <li className="list-inline-item"><span className="bt-pend-muestra">1</span> Solicitudes pendientes</li>
       </ul>

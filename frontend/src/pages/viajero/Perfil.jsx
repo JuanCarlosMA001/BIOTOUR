@@ -6,6 +6,7 @@ import useAuth from "../../hooks/useAuth";
 import { actualizarMe } from "../../services/authService";
 import { misEvaluaciones, misReservas } from "../../services/reservasService";
 import { erroresPorCampo, formatoRango, mensajeError } from "../../utils/formato";
+import Icono from "../../components/comunes/Icono";
 
 function Indicador({ valor, texto, a, alerta }) {
   return (
@@ -60,7 +61,7 @@ export default function Perfil() {
 
       {continuar && (
         <div className="alert bt-aviso d-flex flex-wrap justify-content-between align-items-center gap-2" role="status">
-          <span><span aria-hidden="true">🧭</span> Estabas por hacer una reserva.</span>
+          <span><Icono nombre="compass" className="me-1" />Estabas por hacer una reserva.</span>
           <Link to={continuar} className="btn btn-accion">Continuar mi reserva</Link>
         </div>
       )}

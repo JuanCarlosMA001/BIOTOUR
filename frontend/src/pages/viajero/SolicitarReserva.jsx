@@ -7,6 +7,7 @@ import ResumenTotal from "../../components/viajero/ResumenTotal";
 import { obtenerEmprendimiento } from "../../services/catalogoService";
 import { cotizar, crearSolicitud } from "../../services/reservasService";
 import { formatoRango, mensajeError } from "../../utils/formato";
+import Icono from "../../components/comunes/Icono";
 
 const PASOS = ["Explora", "Tu cuenta", "Revisa y solicita", "Recibe una respuesta"];
 
@@ -105,7 +106,7 @@ export default function SolicitarReserva() {
               <strong>Enviar una solicitud no garantiza la disponibilidad.</strong> El emprendedor debe confirmarla.
             </div>
             <div className="alert alert-light small border">
-              <span aria-hidden="true">💳</span> <strong>No pagarás ahora:</strong> el pago se coordina por transferencia directa con el emprendedor una vez aceptada.
+              <Icono nombre="credit-card" className="me-1" /><strong>No pagarás ahora:</strong> el pago se coordina por transferencia directa con el emprendedor una vez aceptada.
             </div>
             {[["precio", "He revisado el precio y las condiciones."], ["politica", "He leído la política de cancelación."],
               ["confirmacion", "Entiendo que el emprendedor debe confirmar la solicitud."]].map(([c, t]) => (

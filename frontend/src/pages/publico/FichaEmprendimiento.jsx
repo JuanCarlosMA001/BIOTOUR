@@ -12,6 +12,7 @@ import { obtenerDisponibilidad, obtenerEmprendimiento, obtenerEvaluaciones } fro
 import { cotizar } from "../../services/reservasService";
 import { CRITERIOS } from "../../utils/estados";
 import { formatoCLP, formatoFecha, formatoPromedio, hoyISO, mensajeError } from "../../utils/formato";
+import Icono from "../../components/comunes/Icono";
 
 function Bloque({ titulo, texto }) {
   if (!texto) return null;
@@ -99,7 +100,7 @@ export default function FichaEmprendimiento() {
   const portada = emp.fotos[0];
   return (
     <main className="container py-4">
-      <nav aria-label="Ruta" className="small mb-2"><a href="/explorar" onClick={(e) => { e.preventDefault(); navigate(-1); }}>← Volver</a></nav>
+      <nav aria-label="Ruta" className="small mb-2"><a href="/explorar" onClick={(e) => { e.preventDefault(); navigate(-1); }}><Icono nombre="arrow-left" className="me-1" />Volver</a></nav>
       <header className="mb-3">
         <span className="bt-chip">{emp.categoria_nombre}</span>
         <h1 className="mt-2 mb-1">{emp.nombre}</h1>
@@ -119,9 +120,9 @@ export default function FichaEmprendimiento() {
             {emp.actividades.length > 0 && (
               <p className="d-flex flex-wrap gap-2">{emp.actividades.map((a) => <span key={a} className="bt-chip suave">{a}</span>)}</p>
             )}
-            {emp.accesible && <p className="small"><span aria-hidden="true">♿</span> Accesible{emp.accesibilidad_detalle ? `: ${emp.accesibilidad_detalle}` : ""}</p>}
+            {emp.accesible && <p className="small"><Icono nombre="universal-access" className="me-1" />Accesible{emp.accesibilidad_detalle ? `: ${emp.accesibilidad_detalle}` : ""}</p>}
             <div className="alert bt-aviso small" role="note">
-              <span aria-hidden="true">📍</span> La ubicación exacta y los datos de contacto se comparten cuando el emprendedor confirma tu reserva.
+              <Icono nombre="geo-alt" className="me-1" />La ubicación exacta y los datos de contacto se comparten cuando el emprendedor confirma tu reserva.
             </div>
           </section>
 
@@ -136,8 +137,8 @@ export default function FichaEmprendimiento() {
                       <h3 className="h5">{m.nombre}</h3>
                       <p className="small mb-2">{m.descripcion}</p>
                       <ul className="small list-unstyled mb-2">
-                        <li>👥 {m.capacidad_minima === m.capacidad_maxima ? m.capacidad_maxima : `${m.capacidad_minima} a ${m.capacidad_maxima}`} personas</li>
-                        {m.duracion_minutos && <li>⏱ {m.duracion_minutos} minutos{m.hora_inicio ? ` · inicio ${m.hora_inicio.slice(0, 5)}` : ""}</li>}
+                        <li><Icono nombre="people" className="me-1" />{m.capacidad_minima === m.capacidad_maxima ? m.capacidad_maxima : `${m.capacidad_minima} a ${m.capacidad_maxima}`} personas</li>
+                        {m.duracion_minutos && <li><Icono nombre="clock" className="me-1" />{m.duracion_minutos} minutos{m.hora_inicio ? ` · inicio ${m.hora_inicio.slice(0, 5)}` : ""}</li>}
                       </ul>
                       <p className="mt-auto mb-2"><strong className="bt-precio">{formatoCLP(m.precio)}</strong> <span className="small">{m.tipo_precio_nombre}</span></p>
                       <button type="button" className={`btn ${m.id === modalidadId ? "btn-primary" : "btn-outline-primary"}`}

@@ -1,11 +1,11 @@
 /** Estados de reserva: color + texto (nunca solo color; sección 10.2). */
 export const ESTADOS_RESERVA = {
-  PENDIENTE: { texto: "Pendiente de respuesta", clase: "bt-estado-pendiente", icono: "⏳" },
-  ACEPTADA: { texto: "Aceptada", clase: "bt-estado-aceptada", icono: "✔" },
-  RECHAZADA: { texto: "Rechazada", clase: "bt-estado-rechazada", icono: "✖" },
-  CANCELADA_VIAJERO: { texto: "Cancelada por ti", clase: "bt-estado-cancelada", icono: "⊘" },
-  CANCELADA_PRESTADOR: { texto: "Cancelada por el emprendedor", clase: "bt-estado-cancelada", icono: "⊘" },
-  FINALIZADA: { texto: "Finalizada", clase: "bt-estado-finalizada", icono: "★" },
+  PENDIENTE: { texto: "Pendiente de respuesta", clase: "bt-estado-pendiente", icono: "hourglass-split" },
+  ACEPTADA: { texto: "Aceptada", clase: "bt-estado-aceptada", icono: "check-circle" },
+  RECHAZADA: { texto: "Rechazada", clase: "bt-estado-rechazada", icono: "x-circle" },
+  CANCELADA_VIAJERO: { texto: "Cancelada por ti", clase: "bt-estado-cancelada", icono: "slash-circle" },
+  CANCELADA_PRESTADOR: { texto: "Cancelada por el emprendedor", clase: "bt-estado-cancelada", icono: "slash-circle" },
+  FINALIZADA: { texto: "Finalizada", clase: "bt-estado-finalizada", icono: "flag" },
 };
 
 export const ETIQUETAS_ESTRELLAS = {

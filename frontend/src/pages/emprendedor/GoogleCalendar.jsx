@@ -5,6 +5,7 @@ import ModalConfirmacion from "../../components/comunes/ModalConfirmacion";
 import usePanel from "../../hooks/usePanel";
 import { enlaceIcs, regenerarIcs } from "../../services/emprendedorService";
 import { mensajeError } from "../../utils/formato";
+import Icono from "../../components/comunes/Icono";
 
 /** Enlace ICS para suscribirse desde Google Calendar (sección 9.5, RF-15). */
 export default function GoogleCalendar() {
@@ -56,7 +57,7 @@ export default function GoogleCalendar() {
             <button type="button" className="btn btn-primary" onClick={copiar}>Copiar enlace</button>
           </div>
           <p className="small mt-2 mb-0">
-            🔒 No compartas este enlace. Incluye solo código de reserva, modalidad, cantidad de personas y nombre abreviado del viajero (sin correos ni teléfonos).
+            <Icono nombre="lock" className="me-1" />No compartas este enlace. Incluye solo código de reserva, modalidad, cantidad de personas y nombre abreviado del viajero (sin correos ni teléfonos).
           </p>
         </div>
       </section>

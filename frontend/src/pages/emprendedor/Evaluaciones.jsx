@@ -9,8 +9,13 @@ import usePanel from "../../hooks/usePanel";
 import { evaluaciones, responderEvaluacion, solicitarRevision } from "../../services/emprendedorService";
 import { CRITERIOS } from "../../utils/estados";
 import { formatoFecha, mensajeError } from "../../utils/formato";
+import Icono from "../../components/comunes/Icono";
 
-const ESTADO_RESPUESTA = { PENDIENTE: "⏳ En revisión", PUBLICADA: "✔ Publicada", RECHAZADA: "✖ No publicada" };
+const ESTADO_RESPUESTA = {
+  PENDIENTE: { texto: "En revisión", icono: "hourglass-split" },
+  PUBLICADA: { texto: "Publicada", icono: "check-circle" },
+  RECHAZADA: { texto: "No publicada", icono: "x-circle" },
+};
 
 export default function Evaluaciones() {
   const { emp } = usePanel();
@@ -72,11 +77,11 @@ export default function Evaluaciones() {
             </ul>
             {e.respuesta_prestador && (
               <div className="bt-respuesta p-2 mb-2">
-                <p className="small fw-semibold mb-1">Tu respuesta · {ESTADO_RESPUESTA[e.respuesta_estado] || ""}</p>
+                <p className="small fw-semibold mb-1">Tu respuesta{ESTADO_RESPUESTA[e.respuesta_estado] && <> · <Icono nombre={ESTADO_RESPUESTA[e.respuesta_estado].icono} className="me-1" />{ESTADO_RESPUESTA[e.respuesta_estado].texto}</>}</p>
                 <p className="small mb-0">{e.respuesta_prestador}</p>
               </div>
             )}
-            {e.revision_solicitada && <p className="small mb-2">🔎 Pediste revisión: {e.motivo_revision}</p>}
+            {e.revision_solicitada && <p className="small mb-2"><Icono nombre="search" className="me-1" />Pediste revisión: {e.motivo_revision}</p>}
             <div className="d-flex gap-2">
               <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => { setTexto(e.respuesta_prestador || ""); setErrorDialogo(""); setDialogo({ tipo: "responder", e }); }}>
                 {e.respuesta_prestador ? "Editar respuesta" : "Responder"}

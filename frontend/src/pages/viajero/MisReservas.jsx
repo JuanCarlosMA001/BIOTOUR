@@ -6,6 +6,7 @@ import EstadoBadge from "../../components/comunes/EstadoBadge";
 import MensajeVacio from "../../components/comunes/MensajeVacio";
 import { misReservas } from "../../services/reservasService";
 import { formatoCLP, formatoRango, mensajeError } from "../../utils/formato";
+import Icono from "../../components/comunes/Icono";
 
 const FILTROS = [
   ["", "Todas"], ["PENDIENTE", "Pendientes"], ["ACEPTADA", "Aceptadas"], ["FINALIZADA", "Finalizadas"],
@@ -60,7 +61,7 @@ export default function MisReservas() {
                   <div className="d-flex flex-md-column gap-2 align-items-start align-items-md-end flex-wrap">
                     <Link to={`/mis-reservas/${r.id}`} className="btn btn-outline-primary btn-sm">Ver detalle</Link>
                     {r.puede_evaluar && <Link to={`/mis-reservas/${r.id}/evaluar`} className="btn btn-accion btn-sm">Evaluar experiencia</Link>}
-                    {r.evaluada && <span className="small">✔ Evaluada</span>}
+                    {r.evaluada && <span className="small"><Icono nombre="check-circle" className="me-1" />Evaluada</span>}
                   </div>
                 </div>
               </div>

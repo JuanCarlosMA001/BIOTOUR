@@ -7,6 +7,7 @@ import BotonesReserva from "../../components/emprendedor/BotonesReserva";
 import useAccionesReserva from "../../components/emprendedor/useAccionesReserva";
 import { solicitud } from "../../services/emprendedorService";
 import { formatoCLP, formatoFecha, formatoRango, mensajeError } from "../../utils/formato";
+import Icono from "../../components/comunes/Icono";
 
 export default function DetalleSolicitud() {
   const { id } = useParams();
@@ -21,7 +22,7 @@ export default function DetalleSolicitud() {
 
   return (
     <>
-      <Link to="/emprendedor/solicitudes">← Solicitudes</Link>
+      <Link to="/emprendedor/solicitudes"><Icono nombre="arrow-left" className="me-1" />Solicitudes</Link>
       <div aria-live="polite"><Alerta tipo="success" className="mt-2">{mensaje}</Alerta></div>
       <div className="d-flex justify-content-between flex-wrap gap-2 mt-2">
         <div>

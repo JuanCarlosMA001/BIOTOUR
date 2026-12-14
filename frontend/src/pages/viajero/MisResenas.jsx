@@ -6,11 +6,12 @@ import MensajeVacio from "../../components/comunes/MensajeVacio";
 import Estrellas from "../../components/viajero/Estrellas";
 import { misEvaluaciones, misReservas } from "../../services/reservasService";
 import { formatoFecha, formatoRango, mensajeError } from "../../utils/formato";
+import Icono from "../../components/comunes/Icono";
 
 const ESTADO = {
-  PENDIENTE: { texto: "En revisión por BioTour", clase: "bt-estado-pendiente", icono: "⏳" },
-  PUBLICADA: { texto: "Publicada", clase: "bt-estado-aceptada", icono: "✔" },
-  RECHAZADA: { texto: "No publicada", clase: "bt-estado-rechazada", icono: "✖" },
+  PENDIENTE: { texto: "En revisión por BioTour", clase: "bt-estado-pendiente", icono: "hourglass-split" },
+  PUBLICADA: { texto: "Publicada", clase: "bt-estado-aceptada", icono: "check-circle" },
+  RECHAZADA: { texto: "No publicada", clase: "bt-estado-rechazada", icono: "x-circle" },
 };
 
 /** Mis reseñas: experiencias por evaluar y reseñas ya escritas. */
@@ -65,7 +66,7 @@ export default function MisResenas() {
                 </div>
                 <Estrellas valor={e.calificacion_general} />
                 {e.comentario && <p className="mt-2 mb-2">“{e.comentario}”</p>}
-                <span className={`bt-badge ${est.clase}`}><span aria-hidden="true">{est.icono}</span> {est.texto}</span>
+                <span className={`bt-badge ${est.clase}`}><Icono nombre={est.icono} className="me-1" />{est.texto}</span>
                 {e.estado_moderacion === "RECHAZADA" && e.motivo_moderacion && <p className="small mt-2 mb-0">Motivo: {e.motivo_moderacion}</p>}
               </div>
             </article>

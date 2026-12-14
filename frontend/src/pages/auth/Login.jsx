@@ -1,9 +1,13 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Navigate, useLocation, useNavigate, useSearchParams } from "react-router";
 import Alerta from "../../components/comunes/Alerta";
+import PantallaIngreso from "../../components/comunes/PantallaIngreso";
 import { destinoTrasIngresar, rutaSegura } from "../../utils/rutas";
 import useAuth from "../../hooks/useAuth";
 import { mensajeError } from "../../utils/formato";
+
+/** Duración de la pantalla de ingreso (más corta si el usuario prefiere menos movimiento). */
+const DURACION_INGRESO_MS = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? 300 : 1400;
 
 export default function Login() {
   const { usuario, iniciarSesion } = useAuth();
@@ -15,6 +19,15 @@ export default function Login() {
   const [error, setError] = useState(null);
   const [motivo, setMotivo] = useState(null);
   const [enviando, setEnviando] = useState(false);
+  const [ingreso, setIngreso] = useState(null); // { nombre, destino } mientras se muestra la pantalla de carga
+
+  useEffect(() => {
+    if (!ingreso) return undefined;
+    const t = setTimeout(() => navigate(ingreso.destino.to, { replace: true, state: ingreso.destino.state }), DURACION_INGRESO_MS);
+    return () => clearTimeout(t);
+  }, [ingreso, navigate]);
+
+  if (ingreso) return <PantallaIngreso nombre={ingreso.nombre} />;
 
   if (usuario) {
     const d = destinoTrasIngresar(usuario, desde);
@@ -28,8 +41,7 @@ export default function Login() {
     setEnviando(true);
     try {
       const u = await iniciarSesion(form.email.trim(), form.password);
-      const d = destinoTrasIngresar(u, desde);
-      navigate(d.to, { replace: true, state: d.state });
+      setIngreso({ nombre: u.nombre?.split(" ")[0], destino: destinoTrasIngresar(u, desde) });
     } catch (err) {
       setError(mensajeError(err));
       if (err.response?.data?.codigo === "cuenta_bloqueada") setMotivo(err.response.data.detalle?.motivo?.[0]);
@@ -39,10 +51,10 @@ export default function Login() {
   }
 
   return (
-    <main className="container py-5" style={{ maxWidth: 460 }}>
+    <main className="container py-5 bt-login" style={{ maxWidth: 460 }}>
       <h1 className="mb-1">Iniciar sesión</h1>
       {desde ? (
-        <div className="alert bt-aviso" role="status">Para reservar, inicia sesión o crea tu cuenta de viajero. Es gratis.</div>
+        <div className="alert bt-aviso" role="status">Para reservar, inicia sesión con tu cuenta de viajero.</div>
       ) : (
         <p className="text-body-secondary">Viajeros, emprendedores y equipo BioTour.</p>
       )}
@@ -62,7 +74,7 @@ export default function Login() {
             value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
         </div>
         <button type="submit" className="btn btn-primary w-100" disabled={enviando || !form.email || !form.password}>
-          {enviando ? "Ingresando…" : "Iniciar sesión"}
+          {enviando ? <><span className="spinner-border spinner-border-sm me-2" aria-hidden="true" />Ingresando…</> : "Iniciar sesión"}
         </button>
       </form>
       <p className="small mt-3 text-center text-body-secondary">

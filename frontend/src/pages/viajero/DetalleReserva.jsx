@@ -7,6 +7,7 @@ import ModalConfirmacion from "../../components/comunes/ModalConfirmacion";
 import PoliticaCancelacion from "../../components/viajero/PoliticaCancelacion";
 import { cancelarReserva, detalleReserva, simularCancelacion } from "../../services/reservasService";
 import { formatoCLP, formatoFecha, formatoRango, mensajeError } from "../../utils/formato";
+import Icono from "../../components/comunes/Icono";
 
 export default function DetalleReserva() {
   const { id } = useParams();
@@ -48,7 +49,7 @@ export default function DetalleReserva() {
   const p = r.datos_privados;
   return (
     <main className="container py-4" style={{ maxWidth: 960 }}>
-      <nav className="small mb-2"><Link to="/mis-reservas">← Mis reservas</Link></nav>
+      <nav className="small mb-2"><Link to="/mis-reservas"><Icono nombre="arrow-left" className="me-1" />Mis reservas</Link></nav>
       <Alerta tipo="success">{aviso}</Alerta>
       <Alerta>{error}</Alerta>
       <div className="d-flex justify-content-between align-items-start flex-wrap gap-2">
@@ -92,7 +93,7 @@ export default function DetalleReserva() {
                     <dt className="col-5">Titular</dt><dd className="col-7">{p.datos_bancarios.titular}</dd>
                     <dt className="col-5">RUT</dt><dd className="col-7">{p.datos_bancarios.rut_titular}</dd>
                   </dl>
-                  <div className="alert bt-aviso small mb-0">⚠️ Verifica los datos antes de transferir y guarda tu comprobante. BioTour no recibe pagos.</div>
+                  <div className="alert bt-aviso small mb-0"><Icono nombre="exclamation-triangle" className="me-1" />Verifica los datos antes de transferir y guarda tu comprobante. BioTour no recibe pagos.</div>
                 </>
               )}
             </section>

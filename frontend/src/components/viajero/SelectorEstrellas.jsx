@@ -10,7 +10,7 @@ export default function SelectorEstrellas({ nombre, valor, onChange, etiqueta, m
           <label key={n} className={`estrella ${n <= (valor || 0) ? "llena" : ""}`} title={ETIQUETAS_ESTRELLAS[n]}>
             <input type="radio" name={nombre} value={n} checked={valor === n} onChange={() => onChange(n)}
               className="visually-hidden" aria-label={`${n} de 5 estrellas: ${ETIQUETAS_ESTRELLAS[n]}`} />
-            <span aria-hidden="true">★</span>
+            <i className="bi bi-star-fill" aria-hidden="true" />
           </label>
         ))}
         {mostrarTexto && (

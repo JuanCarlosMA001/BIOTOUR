@@ -1,4 +1,5 @@
 import { formatoCLP } from "../../utils/formato";
+import Icono from "../comunes/Icono";
 
 const ESTILO = { 1: "plan-presencia", 2: "plan-impulso", 3: "plan-medida" };
 
@@ -7,9 +8,9 @@ export default function TarjetaPlan({ plan, pendiente = false, onElegir }) {
   const titulo = `plan-${plan.id}`;
   let boton;
   if (plan.es_actual) {
-    boton = <span className="bt-plan-boton actual"><span aria-hidden="true">✔ </span>Tu plan actual</span>;
+    boton = <span className="bt-plan-boton actual"><Icono nombre="check-circle" className="me-1" />Tu plan actual</span>;
   } else if (pendiente) {
-    boton = <span className="bt-plan-boton actual"><span aria-hidden="true">⏳ </span>Solicitud en revisión</span>;
+    boton = <span className="bt-plan-boton actual"><Icono nombre="hourglass-split" className="me-1" />Solicitud en revisión</span>;
   } else {
     boton = (
       <button type="button" className="bt-plan-boton" onClick={() => onElegir(plan)} aria-describedby={titulo}>

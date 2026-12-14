@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import EstadoBadge from "../comunes/EstadoBadge";
 import { formatoCLP, formatoRango } from "../../utils/formato";
+import Icono from "../comunes/Icono";
 
 export default function TarjetaSolicitud({ s, children }) {
   return (
@@ -16,7 +17,7 @@ export default function TarjetaSolicitud({ s, children }) {
           <EstadoBadge estado={s.estado} texto={s.estado_texto} />
           {s.atrasada && (
             <span className="bt-badge bt-estado-rechazada ms-2">
-              <span aria-hidden="true">⚠</span> {s.horas_sin_respuesta} h sin respuesta
+              <Icono nombre="exclamation-triangle" className="me-1" />{s.horas_sin_respuesta} h sin respuesta
             </span>
           )}
           {s.estado_reembolso === "PENDIENTE" && (

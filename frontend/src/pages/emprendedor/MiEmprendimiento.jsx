@@ -7,6 +7,7 @@ import usePanel from "../../hooks/usePanel";
 import { obtenerCatalogos } from "../../services/catalogoService";
 import { cambios as listarCambios, editarEmprendimiento, proponerCambio, proponerFoto } from "../../services/emprendedorService";
 import { erroresPorCampo, formatoFecha, mensajeError } from "../../utils/formato";
+import Icono from "../../components/comunes/Icono";
 
 const TEXTOS = [
   { campo: "incluye", nombre: "Qué incluye" },
@@ -31,7 +32,7 @@ const BANCO = [
   { campo: "titular", nombre: "Titular" },
   { campo: "rut_titular", nombre: "RUT del titular" },
 ];
-const ICONO_CAMBIO = { PENDIENTE: "⏳", APROBADA: "✔", RECHAZADA: "✖" };
+const ICONO_CAMBIO = { PENDIENTE: "hourglass-split", APROBADA: "check-circle", RECHAZADA: "x-circle" };
 
 function Seccion({ id, titulo, children, nota }) {
   return (
@@ -142,7 +143,7 @@ export default function MiEmprendimiento() {
           <p className="small">Publicación: <strong>{emp.estado_nombre}</strong> · Permanencia: <strong>{emp.permanencia_nombre}</strong>. {emp.permanencia_explicacion}</p>
         </div>
         <div className="d-flex gap-2">
-          <a className="btn btn-outline-primary" href={`/emprendimientos/${emp.id}`} target="_blank" rel="noreferrer">Ver mi ficha pública ↗</a>
+          <a className="btn btn-outline-primary" href={`/emprendimientos/${emp.id}`} target="_blank" rel="noreferrer">Ver mi ficha pública <Icono nombre="box-arrow-up-right" className="small ms-1" /></a>
           {puedePausar && (
             <button type="button" className={`btn ${pausado ? "btn-primary" : "btn-outline-danger"}`} onClick={() => setConfirmarPausa(true)}>
               {pausado ? "Reactivar publicación" : "Pausar publicación"}
@@ -274,7 +275,7 @@ export default function MiEmprendimiento() {
                     <td>{formatoFecha(c.creado_en)}</td>
                     <td>{c.tipo_texto}</td>
                     <td className="small">{Object.keys(c.datos_nuevos).join(", ")}</td>
-                    <td>{ICONO_CAMBIO[c.estado]} {c.estado_texto}{c.comentario_admin && <div className="small">{c.comentario_admin}</div>}</td>
+                    <td>{ICONO_CAMBIO[c.estado] && <Icono nombre={ICONO_CAMBIO[c.estado]} className="me-1" />}{c.estado_texto}{c.comentario_admin && <div className="small">{c.comentario_admin}</div>}</td>
                   </tr>
                 ))}
               </tbody>

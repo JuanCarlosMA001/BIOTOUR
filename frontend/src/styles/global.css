@@ -216,3 +216,124 @@ legend.form-label, fieldset > legend { font-size: 1rem; font-weight: 600; }
 .bt-plan-boton { display: inline-block; width: 100%; border: 2px solid var(--plan); color: var(--plan); background: #fff; border-radius: 0.5rem; padding: 0.5rem; font-weight: 700; }
 button.bt-plan-boton:hover { background: var(--plan); color: #fff; }
 .bt-plan-boton.actual { border-style: dashed; }
+
+/* =====================================================================
+   Animaciones y transiciones
+   Suaves y cortas; se desactivan si el usuario prefiere menos movimiento.
+   ===================================================================== */
+:root {
+  --bt-curva: cubic-bezier(0.22, 1, 0.36, 1); /* salida suave */
+  --bt-rapido: 160ms;
+  --bt-medio: 320ms;
+}
+
+html { scroll-behavior: smooth; }
+
+@keyframes bt-aparecer { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes bt-fundido { from { opacity: 0; } to { opacity: 1; } }
+@keyframes bt-escalar { from { opacity: 0; transform: translateY(8px) scale(0.97); } to { opacity: 1; transform: none; } }
+@keyframes bt-desplegar { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+/* Entrada de cada pantalla */
+#contenido > main, .bt-entrar { animation: bt-aparecer 420ms var(--bt-curva) both; }
+
+/* Tarjetas y bloques: aparecen en cascada */
+.bt-tarjeta, .bt-indicador, .bt-solicitud, .bt-reserva, .bt-plan, .bt-modalidad {
+  animation: bt-aparecer 480ms var(--bt-curva) both;
+}
+:is(.bt-tarjeta, .bt-indicador, .bt-solicitud, .bt-reserva, .bt-plan, .bt-modalidad):nth-child(2),
+.col:nth-child(2) > :is(.bt-tarjeta, .bt-indicador, .bt-plan), [class*="col-"]:nth-child(2) > :is(.bt-tarjeta, .bt-indicador, .bt-plan) { animation-delay: 60ms; }
+:is(.bt-tarjeta, .bt-indicador, .bt-solicitud, .bt-reserva, .bt-plan, .bt-modalidad):nth-child(3),
+.col:nth-child(3) > :is(.bt-tarjeta, .bt-indicador, .bt-plan), [class*="col-"]:nth-child(3) > :is(.bt-tarjeta, .bt-indicador, .bt-plan) { animation-delay: 120ms; }
+:is(.bt-tarjeta, .bt-indicador, .bt-solicitud, .bt-reserva, .bt-plan, .bt-modalidad):nth-child(4),
+.col:nth-child(4) > :is(.bt-tarjeta, .bt-indicador, .bt-plan), [class*="col-"]:nth-child(4) > :is(.bt-tarjeta, .bt-indicador, .bt-plan) { animation-delay: 180ms; }
+:is(.bt-tarjeta, .bt-indicador, .bt-solicitud, .bt-reserva, .bt-plan, .bt-modalidad):nth-child(n+5) { animation-delay: 240ms; }
+
+/* Hover con elevación suave */
+.bt-tarjeta, .bt-indicador, .bt-plan, .card.bt-reserva {
+  transition: transform var(--bt-medio) var(--bt-curva), box-shadow var(--bt-medio) var(--bt-curva);
+}
+.bt-tarjeta:hover, .bt-plan:hover { transform: translateY(-4px); box-shadow: 0 0.75rem 1.75rem rgba(47, 69, 25, 0.14); }
+.bt-indicador:hover { transform: translateY(-2px); }
+.bt-tarjeta-img { transition: transform 600ms var(--bt-curva); }
+.bt-tarjeta { overflow: hidden; }
+.bt-tarjeta:hover .bt-tarjeta-img { transform: scale(1.04); }
+
+/* Botones, enlaces y campos */
+.btn {
+  transition: background-color var(--bt-rapido) ease, border-color var(--bt-rapido) ease,
+    color var(--bt-rapido) ease, box-shadow var(--bt-rapido) ease, transform var(--bt-rapido) ease;
+}
+.btn:active:not(:disabled) { transform: scale(0.98); }
+.btn-accion:hover { filter: brightness(1.05); box-shadow: 0 0.35rem 0.9rem rgba(0, 0, 0, 0.12); }
+a, .nav-link { transition: color var(--bt-rapido) ease, background-color var(--bt-rapido) ease; }
+.form-control, .form-select { transition: border-color var(--bt-rapido) ease, box-shadow var(--bt-rapido) ease; }
+.form-control:focus, .form-select:focus { border-color: var(--bt-verde-marca); box-shadow: 0 0 0 0.2rem rgba(129, 138, 10, 0.2); }
+
+/* Menú superior: subrayado que se desliza */
+.bt-header .nav-link { position: relative; }
+.bt-header .nav-link::after {
+  content: ""; position: absolute; left: 0.5rem; right: 0.5rem; bottom: 0.2rem; height: 2px;
+  background: var(--bt-naranjo-amanecer); transform: scaleX(0); transform-origin: left;
+  transition: transform var(--bt-medio) var(--bt-curva);
+}
+.bt-header .nav-link:hover::after, .bt-header .nav-link.activo::after { transform: scaleX(1); }
+
+/* Menú lateral del emprendedor */
+.bt-panel-menu .nav-link { transition: background-color var(--bt-medio) var(--bt-curva), color var(--bt-rapido) ease, padding var(--bt-medio) var(--bt-curva); }
+@media (min-width: 768px) { .bt-panel-menu .nav-link:hover:not(.activo) { padding-left: 0.9rem; } }
+
+/* Alertas, modales y desplegables */
+.alert { animation: bt-desplegar 300ms var(--bt-curva) both; }
+.bt-modal-fondo { animation: bt-fundido 200ms ease both; backdrop-filter: blur(2px); }
+.bt-modal { animation: bt-escalar 280ms var(--bt-curva) both; }
+.bt-campana-panel { animation: bt-desplegar 220ms var(--bt-curva) both; transform-origin: top right; }
+.bt-campana-contador { animation: bt-escalar 300ms var(--bt-curva) both; }
+.bt-badge { transition: background-color var(--bt-medio) ease, color var(--bt-medio) ease; }
+[role="status"].py-5 { animation: bt-fundido 400ms ease 150ms both; } /* "Cargando…" solo aparece si tarda */
+
+/* Calendario y estrellas */
+.bt-dia { transition: background-color var(--bt-rapido) ease, transform var(--bt-rapido) ease, box-shadow var(--bt-rapido) ease; }
+.bt-dia.libre:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 0.2rem 0.5rem rgba(0, 0, 0, 0.08); }
+.bt-selector-estrellas .estrella i { display: inline-block; transition: transform var(--bt-rapido) var(--bt-curva), color var(--bt-rapido) ease; }
+.bt-selector-estrellas .estrella:hover i { transform: scale(1.15); }
+.bt-barra-relleno { transition: width 700ms var(--bt-curva); }
+
+/* ---------- Pantalla de ingreso (tras iniciar sesión) ---------- */
+.bt-ingreso {
+  position: fixed; inset: 0; z-index: 2000; display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 50% 40%, var(--bt-verde-marca), var(--bt-verde-bosque) 70%);
+  isolation: isolate;
+}
+/* Sin transform en el contenedor: así el logo se mezcla con el fondo verde (mix-blend-mode). */
+.bt-ingreso-contenido { text-align: center; color: #fff; }
+.bt-ingreso-saludo, .bt-ingreso-texto, .bt-ingreso-barra { animation: bt-aparecer 500ms var(--bt-curva) both; }
+.bt-ingreso-saludo { animation-delay: 150ms; }
+.bt-ingreso-texto { animation-delay: 250ms; }
+.bt-ingreso-barra { animation-delay: 350ms; }
+.bt-ingreso-logo {
+  width: 260px; height: 90px; object-fit: cover; filter: invert(1); mix-blend-mode: screen;
+  animation: bt-respirar 1.6s ease-in-out infinite;
+}
+.bt-ingreso-saludo { font-family: var(--bt-fuente-titulos); font-size: 1.75rem; margin: 0.75rem 0 0.25rem; }
+.bt-ingreso-texto { opacity: 0.85; margin-bottom: 1.25rem; }
+.bt-ingreso-barra { width: 220px; height: 4px; margin: 0 auto; border-radius: 999px; background: rgba(255, 255, 255, 0.25); overflow: hidden; }
+.bt-ingreso-barra span {
+  display: block; height: 100%; border-radius: inherit; background: var(--bt-naranjo-amanecer);
+  animation: bt-progreso 1.3s var(--bt-curva) forwards;
+}
+@keyframes bt-progreso { from { width: 0; } to { width: 100%; } }
+@keyframes bt-respirar { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.03); opacity: 0.9; } }
+
+/* Formulario de login */
+.bt-login .card { box-shadow: 0 0.75rem 2rem rgba(47, 69, 25, 0.08); border: none; animation: bt-escalar 500ms var(--bt-curva) 80ms both; }
+
+/* Menos movimiento: sin animaciones, solo cambios instantáneos */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 1ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
+

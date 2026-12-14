@@ -5,6 +5,7 @@ import usePanel from "../../hooks/usePanel";
 import { obtenerCatalogos } from "../../services/catalogoService";
 import * as srv from "../../services/emprendedorService";
 import { erroresPorCampo, formatoCLP, mensajeError } from "../../utils/formato";
+import Icono from "../../components/comunes/Icono";
 
 const VACIA_MOD = { nombre: "", descripcion: "", caracteristicas: "", precio: "", tipo_precio: "POR_NOCHE",
   capacidad_minima: 1, capacidad_maxima: "", duracion_minutos: "", hora_inicio: "", activo: true };
@@ -196,7 +197,7 @@ export default function Modalidades() {
                   <td>{m.nombre}</td>
                   <td>{formatoCLP(m.precio)} <span className="small">{m.tipo_precio_nombre}</span></td>
                   <td>{m.capacidad_minima}–{m.capacidad_maxima ?? "?"}</td>
-                  <td>{m.activo ? "✔ Activa" : "⏸ Inactiva"}</td>
+                  <td><Icono nombre={m.activo ? "check-circle" : "pause-circle"} className="me-1" />{m.activo ? "Activa" : "Inactiva"}</td>
                   <td className="text-end text-nowrap">
                     <button type="button" className="btn btn-sm btn-outline-primary me-1" onClick={() => abrir("modalidad", m)}>Editar</button>
                     <button type="button" className="btn btn-sm btn-outline-secondary me-1" onClick={() => alternarActivo("modalidad", m)}>{m.activo ? "Desactivar" : "Activar"}</button>
@@ -224,7 +225,7 @@ export default function Modalidades() {
                     <td>{a.nombre}</td>
                     <td>{formatoCLP(a.precio)} <span className="small">{a.tipo_cobro_nombre}</span></td>
                     <td className="small">{a.modalidades.length === emp.modalidades.length ? "Todas" : emp.modalidades.filter((m) => a.modalidades.includes(m.id)).map((m) => m.nombre).join(", ") || "Ninguna"}</td>
-                    <td>{a.activo ? "✔ Activo" : "⏸ Inactivo"}</td>
+                    <td><Icono nombre={a.activo ? "check-circle" : "pause-circle"} className="me-1" />{a.activo ? "Activo" : "Inactivo"}</td>
                     <td className="text-end text-nowrap">
                       <button type="button" className="btn btn-sm btn-outline-primary me-1" onClick={() => abrir("adicional", a)}>Editar</button>
                       <button type="button" className="btn btn-sm btn-outline-secondary me-1" onClick={() => alternarActivo("adicional", a)}>{a.activo ? "Desactivar" : "Activar"}</button>

@@ -6,6 +6,7 @@ import ModalConfirmacion from "../../components/comunes/ModalConfirmacion";
 import TarjetaPlan from "../../components/emprendedor/TarjetaPlan";
 import * as srv from "../../services/emprendedorService";
 import { erroresPorCampo, formatoCLP, formatoFecha, mensajeError } from "../../utils/formato";
+import Icono from "../../components/comunes/Icono";
 
 const PESTANAS = [
   { id: "actual", texto: "Mi plan actual" },
@@ -107,7 +108,7 @@ export default function MiPlan() {
       <div aria-live="polite"><Alerta tipo={aviso.tipo}>{aviso.texto}</Alerta></div>
       {pendiente && (
         <div className="alert bt-aviso d-flex flex-wrap justify-content-between align-items-center gap-2">
-          <span><span aria-hidden="true">⏳</span> Solicitaste cambiarte a <strong>{pendiente.plan}</strong> el {formatoFecha(pendiente.creado_en)}. BioTour te contactará para confirmarlo.</span>
+          <span><Icono nombre="hourglass-split" className="me-1" />Solicitaste cambiarte a <strong>{pendiente.plan}</strong> el {formatoFecha(pendiente.creado_en)}. BioTour te contactará para confirmarlo.</span>
           <button type="button" className="btn btn-sm btn-outline-danger" onClick={() => setConfirmar("cancelar-solicitud")}>Cancelar solicitud</button>
         </div>
       )}
@@ -203,7 +204,7 @@ export default function MiPlan() {
             <textarea id="comentario-plan" className="form-control" rows={3} maxLength={1000} value={comentario}
               onChange={(e) => setComentario(e.target.value)} />
             {elegido.a_convenir && whatsapp && (
-              <p className="mt-2 mb-0 small">¿Prefieres hablar ahora? <a href={whatsapp} target="_blank" rel="noreferrer">Escríbenos por WhatsApp ↗</a></p>
+              <p className="mt-2 mb-0 small">¿Prefieres hablar ahora? <a href={whatsapp} target="_blank" rel="noreferrer">Escríbenos por WhatsApp <Icono nombre="box-arrow-up-right" className="small" /></a></p>
             )}
             {errorModal && <div className="alert alert-danger mt-2 mb-0" role="alert">{errorModal}</div>}
           </>

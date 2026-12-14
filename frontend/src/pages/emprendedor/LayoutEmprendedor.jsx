@@ -1,20 +1,21 @@
 import { useCallback, useEffect, useState } from "react";
-import { NavLink, Outlet } from "react-router";
+import { NavLink, Outlet, useLocation } from "react-router";
 import Alerta from "../../components/comunes/Alerta";
 import Cargando from "../../components/comunes/Cargando";
 import MensajeVacio from "../../components/comunes/MensajeVacio";
 import { misEmprendimientos } from "../../services/emprendedorService";
 import { mensajeError } from "../../utils/formato";
+import Icono from "../../components/comunes/Icono";
 
 const MENU = [
-  { a: "/emprendedor", texto: "Resumen", icono: "🏠", fin: true },
-  { a: "/emprendedor/solicitudes", texto: "Solicitudes y reservas", icono: "📥" },
-  { a: "/emprendedor/calendario", texto: "Calendario", icono: "📅" },
-  { a: "/emprendedor/emprendimiento", texto: "Mi emprendimiento", icono: "🌿" },
-  { a: "/emprendedor/modalidades", texto: "Modalidades y adicionales", icono: "🛏️" },
-  { a: "/emprendedor/evaluaciones", texto: "Evaluaciones", icono: "★" },
-  { a: "/emprendedor/google-calendar", texto: "Google Calendar", icono: "🔗" },
-  { a: "/emprendedor/plan", texto: "Mi plan", icono: "📄" },
+  { a: "/emprendedor", texto: "Resumen", icono: "house", fin: true },
+  { a: "/emprendedor/solicitudes", texto: "Solicitudes y reservas", icono: "inbox" },
+  { a: "/emprendedor/calendario", texto: "Calendario", icono: "calendar3" },
+  { a: "/emprendedor/emprendimiento", texto: "Mi emprendimiento", icono: "tree" },
+  { a: "/emprendedor/modalidades", texto: "Modalidades y adicionales", icono: "grid" },
+  { a: "/emprendedor/evaluaciones", texto: "Evaluaciones", icono: "star" },
+  { a: "/emprendedor/google-calendar", texto: "Google Calendar", icono: "link-45deg" },
+  { a: "/emprendedor/plan", texto: "Mi plan", icono: "file-earmark-text" },
 ];
 
 const CLAVE_SELECCION = "bt-emprendimiento";
@@ -22,6 +23,7 @@ const CLAVE_SELECCION = "bt-emprendimiento";
 export default function LayoutEmprendedor() {
   const [lista, setLista] = useState(null);
   const [error, setError] = useState("");
+  const { pathname } = useLocation();
   const [seleccion, setSeleccion] = useState(() => Number(localStorage.getItem(CLAVE_SELECCION)) || null);
 
   const recargar = useCallback(() => misEmprendimientos()
@@ -58,7 +60,7 @@ export default function LayoutEmprendedor() {
             {MENU.map((m) => (
               <li className="nav-item" key={m.a}>
                 <NavLink to={m.a} end={m.fin} className={({ isActive }) => `nav-link ${isActive ? "activo" : ""}`}>
-                  <span aria-hidden="true" className="me-2">{m.icono}</span>{m.texto}
+                  <Icono nombre={m.icono} className="me-2" />{m.texto}
                 </NavLink>
               </li>
             ))}
@@ -66,7 +68,9 @@ export default function LayoutEmprendedor() {
         </nav>
         <main id="contenido" className="col-md-9 col-lg-10 py-4 px-md-4">
           {emp ? (
-            <Outlet context={{ emp, emprendimientos: lista, recargar, seleccionar }} />
+            <div key={pathname} className="bt-entrar">
+              <Outlet context={{ emp, emprendimientos: lista, recargar, seleccionar }} />
+            </div>
           ) : (
             <MensajeVacio titulo="Aún no tienes un emprendimiento registrado">
               BioTour crea tu ficha cuando aprueba tu postulación. Escríbenos si ya fuiste aprobado.
