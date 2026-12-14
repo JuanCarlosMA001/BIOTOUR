@@ -1,12 +1,14 @@
-/* Guía de estilo BioTour (sección 11). Valores APROXIMADOS: reemplazar por los de Figma. */
+/* Guía de estilo BioTour: colores tomados del Instagram oficial (@biotourchile.cl). */
 :root {
-  --bt-luz-amanecer: #fafbdd;    /* fondo */
-  --bt-verde-bosque: #4f6b4a;    /* menú, botones */
-  --bt-verde-pastizal: #8fa584;
-  --bt-verde-suave: #e6ead8;
+  --bt-verde-marca: #818a0a;     /* verde oliva del logo: fondos y acentos (no para texto chico) */
+  --bt-luz-amanecer: #faf8e6;    /* fondo crema */
+  --bt-verde-bosque: #5c6309;    /* menú, botones: oliva oscuro, contraste AA con blanco */
+  --bt-verde-pastizal: #b5ba6a;  /* bordes */
+  --bt-verde-suave: #eef0cf;
   --bt-verde-nativo: #2e7d32;    /* éxito */
-  --bt-naranjo-amanecer: #f0862e; /* acción principal */
-  --bt-terracota: #6b3328;       /* títulos, bloqueado */
+  --bt-naranjo-amanecer: #f7d75a; /* acción principal: amarillo sol de las publicaciones */
+  --bt-terracota: #2f4519;       /* títulos: verde bosque oscuro de las publicaciones */
+  --bt-foco: #2f4519;            /* contorno de foco sobre fondos claros */
 
   /* Calificaciones */
   --bt-estrella: #e0a92e;
@@ -23,7 +25,7 @@
   --bs-body-bg: var(--bt-luz-amanecer);
   --bs-body-font-family: var(--bt-fuente-cuerpo);
   --bs-primary: var(--bt-verde-bosque);
-  --bs-primary-rgb: 79, 107, 74;
+  --bs-primary-rgb: 92, 99, 9;
   --bs-link-color: var(--bt-verde-bosque);
-  --bs-link-color-rgb: 79, 107, 74;
+  --bs-link-color-rgb: 92, 99, 9;
 }
