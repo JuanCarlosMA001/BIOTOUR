@@ -25,11 +25,12 @@ function montar(usuario, ruta) {
   );
 }
 
-test("sin sesión: la raíz lleva al login y el menú solo ofrece iniciar sesión o crear cuenta", () => {
+test("sin sesión: la raíz lleva al login y el menú solo ofrece iniciar sesión", () => {
   montar(null, "/");
   expect(screen.getByText("Pantalla de login")).toBeInTheDocument();
   const enlaces = screen.getAllByRole("link").map((a) => a.textContent.trim());
-  expect(enlaces).toEqual(expect.arrayContaining(["Iniciar sesión", "Crear cuenta"]));
+  expect(enlaces).toContain("Iniciar sesión");
+  expect(enlaces).not.toContain("Crear cuenta");
   expect(screen.queryByText("Explorar destinos")).not.toBeInTheDocument();
 });
 

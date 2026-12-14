@@ -4,7 +4,6 @@ import AceptarTerminos from "./pages/auth/AceptarTerminos";
 import BienvenidaPrestador from "./pages/auth/BienvenidaPrestador";
 import Login from "./pages/auth/Login";
 import MiCuenta from "./pages/auth/MiCuenta";
-import Registro from "./pages/auth/Registro";
 import Calendario from "./pages/emprendedor/Calendario";
 import DetalleSolicitud from "./pages/emprendedor/DetalleSolicitud";
 import EvaluacionesRecibidas from "./pages/emprendedor/Evaluaciones";
@@ -47,7 +46,6 @@ export default function Rutas() {
       <Route path="/terminos/prestadores" element={<Terminos tipo="prestadores" />} />
       <Route path="/privacidad" element={<Terminos tipo="privacidad" />} />
       <Route path="/login" element={<Login />} />
-      <Route path="/registro" element={<Registro />} />
       <Route path="/aceptar-terminos" element={<AceptarTerminos />} />
       <Route path="/bienvenida-prestador" element={<BienvenidaPrestador />} />
       <Route path="/403" element={<AccesoDenegado />} />

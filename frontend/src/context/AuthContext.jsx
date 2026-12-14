@@ -47,7 +47,6 @@ export function AuthProvider({ children }) {
       cargando,
       setUsuario,
       iniciarSesion: async (email, password) => guardarSesion(await authService.login(email, password)),
-      registrarse: async (datos) => guardarSesion(await authService.registro(datos)),
       guardarSesion,
       cerrarSesion,
     }),

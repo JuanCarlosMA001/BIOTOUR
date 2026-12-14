@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react-router";
+import { Navigate, useLocation, useNavigate, useSearchParams } from "react-router";
 import Alerta from "../../components/comunes/Alerta";
 import { destinoTrasIngresar, rutaSegura } from "../../utils/rutas";
 import useAuth from "../../hooks/useAuth";
@@ -65,10 +65,7 @@ export default function Login() {
           {enviando ? "Ingresando…" : "Iniciar sesión"}
         </button>
       </form>
-      <p className="mt-3 text-center">
-        ¿Eres viajero y no tienes cuenta? <Link to="/registro" state={{ desde }}>Crea tu cuenta</Link>
-      </p>
-      <p className="small text-center text-body-secondary">
+      <p className="small mt-3 text-center text-body-secondary">
         Las cuentas de emprendedor las crea BioTour. Si eres prestador turístico, contáctanos.
       </p>
     </main>

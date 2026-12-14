@@ -55,10 +55,7 @@ export default function Header() {
                 </li>
               </>
             ) : (
-              <>
-                <li className="nav-item"><NavLink to="/login" className={claseLink} onClick={cerrarMenu}>Iniciar sesión</NavLink></li>
-                <li className="nav-item"><Link to="/registro" className="btn btn-sm btn-accion" onClick={cerrarMenu}>Crear cuenta</Link></li>
-              </>
+              <li className="nav-item"><NavLink to="/login" className={claseLink} onClick={cerrarMenu}>Iniciar sesión</NavLink></li>
             )}
           </ul>
         </div>
