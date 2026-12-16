@@ -9,6 +9,7 @@ desarrolla el menú principal y el panel de administrador** (INSTRUCCIONES, secc
 |---|---|
 | `biotour_mysql.sql` | Esquema completo (31 tablas) para quien no use Django. Generado desde las migraciones. |
 | `biotour_datos_iniciales.sql` | Planes y actividades iniciales. |
+| `biotour_completa_con_demo.sql` | Base completa (esquema + datos de prueba: 6 cuentas, 3 emprendimientos, 10 modalidades, 14 reservas en todos los estados, 6 evaluaciones). Se importa sin Django. |
 | `backend/apps/catalogo/management/commands/cargar_datos_demo.py` | Datos de demostración. |
 
 ## 1. Una sola base relacional
